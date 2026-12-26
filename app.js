@@ -45,6 +45,27 @@ function search(){
  else filtered.sort((a,b)=>a.id-b.id);
  $("#resultTitle").textContent=`"${input.value}" 검색 결과`;render();
 }
+function setupWritingPractice(name){
+ const canvas=$("#writingCanvas"), ctx=canvas.getContext("2d"), clearBtn=$("#clearWritingBtn");
+ if(!canvas||!ctx)return;
+ let drawing=false,last=null;
+ function paintGuide(){
+  const rect=canvas.getBoundingClientRect(),dpr=window.devicePixelRatio||1;
+  canvas.width=Math.max(1,Math.round(rect.width*dpr));canvas.height=Math.max(1,Math.round(rect.height*dpr));
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,rect.width,rect.height);
+  ctx.save();ctx.textAlign="center";ctx.textBaseline="middle";
+  const size=Math.min(76,rect.width/(Math.max(2,[...name].length)*0.95));
+  ctx.font="800 "+size+"px system-ui, sans-serif";ctx.lineWidth=1.5;ctx.setLineDash([5,5]);
+  ctx.strokeStyle="#cbd3e1";ctx.fillStyle="#edf0f5";
+  ctx.strokeText(name,rect.width/2,rect.height/2);ctx.fillText(name,rect.width/2,rect.height/2);ctx.restore();
+ }
+ function point(e){const r=canvas.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}}
+ canvas.onpointerdown=e=>{drawing=true;last=point(e);canvas.setPointerCapture(e.pointerId)};
+ canvas.onpointermove=e=>{if(!drawing)return;const p=point(e);ctx.beginPath();ctx.moveTo(last.x,last.y);ctx.lineTo(p.x,p.y);ctx.strokeStyle="#ef5350";ctx.lineWidth=5;ctx.lineCap="round";ctx.lineJoin="round";ctx.stroke();last=p};
+ const stop=()=>{drawing=false;last=null};
+ canvas.onpointerup=stop;canvas.onpointercancel=stop;canvas.onlostpointercapture=stop;
+ clearBtn.onclick=paintGuide;requestAnimationFrame(paintGuide);
+}
 async function showDetail(p){
  const dlg=$("#detailDialog"), box=$("#detailContent");
  dlg.showModal();box.innerHTML='<div class="empty"><b>포켓몬 정보를 불러오는 중...</b></div>';
@@ -53,7 +74,8 @@ async function showDetail(p){
   const types=data.types.map(t=>typeKo[t.type.name]||t.type.name);
   const abilities=data.abilities.map(a=>a.ability.name.replaceAll("-"," ")).join(", ");
   const image=data.sprites.other?.["official-artwork"]?.front_default||data.sprites.front_default;
-  box.innerHTML=`<div class="detail"><div class="detail-art"><img src="${image}" alt="${p.name}"></div><div class="detail-num">NO. ${String(p.id).padStart(4,"0")} · ${p.english}</div><h2>${p.name}</h2><div class="types">${types.map(t=>`<span class="type">${t}</span>`).join("")}</div><div class="stats"><div class="stat"><b>${(data.height/10).toFixed(1)}m</b><small>키</small></div><div class="stat"><b>${(data.weight/10).toFixed(1)}kg</b><small>몸무게</small></div><div class="stat"><b>${data.stats.reduce((s,x)=>s+x.base_stat,0)}</b><small>종족값 합계</small></div></div><div class="abilities">특성 · ${abilities}</div></div>`;
+  box.innerHTML=`<div class="detail"><div class="detail-art"><img src="${image}" alt="${p.name}"></div><div class="detail-num">NO. ${String(p.id).padStart(4,"0")} · ${p.english}</div><h2>${p.name}</h2><div class="types">${types.map(t=>`<span class="type">${t}</span>`).join("")}</div><div class="stats"><div class="stat"><b>${(data.height/10).toFixed(1)}m</b><small>키</small></div><div class="stat"><b>${(data.weight/10).toFixed(1)}kg</b><small>몸무게</small></div><div class="stat"><b>${data.stats.reduce((s,x)=>s+x.base_stat,0)}</b><small>종족값 합계</small></div></div><div class="abilities">특성 · ${abilities}</div><section class="writing-practice"><div class="writing-heading"><div><b>이름 따라쓰기</b><small>연한 글씨를 따라 손가락으로 써 보세요.</small></div><button type="button" id="clearWritingBtn">지우기 ↻</button></div><canvas id="writingCanvas" aria-label="${p.name} 이름 따라쓰기"></canvas></section></div>`;
+  setupWritingPractice(p.name);
  }catch{box.innerHTML='<div class="empty"><b>상세 정보를 불러오지 못했습니다.</b><span>잠시 후 다시 시도해 주세요.</span></div>'}
 }
 input.addEventListener("input",()=>{clearTimeout(searchTimer);searchTimer=setTimeout(search,120)});
