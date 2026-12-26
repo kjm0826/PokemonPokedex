@@ -43,15 +43,14 @@ function render(reset=true){
 // 이름 첫 글자의 초성 (쌍자음은 기본 자음에 포함)
 const INITIALS=[..."ㄱㄱㄴㄷㄷㄹㅁㅂㅂㅅㅅㅇㅈㅈㅊㅋㅌㅍㅎ"];
 function initialOf(name){const code=name.charCodeAt(0)-0xAC00;return code>=0&&code<11172?INITIALS[Math.floor(code/588)]:""}
-// 최근 검색 10개
-const RECENT_KEY="recent-searches-v1";
+// 최근에 눌러 본 포켓몬 10개
+const RECENT_KEY="recent-pokemon-v1";
 function addRecent(word){const v=word.trim();if(!v)return;cacheSet(RECENT_KEY,[v,...(cacheGet(RECENT_KEY)||[]).filter(x=>x!==v)].slice(0,10));renderRecent()}
 function renderRecent(){
  const list=cacheGet(RECENT_KEY)||[],wrap=$("#recentChips");wrap.innerHTML="";
  $("#recentBox").classList.toggle("hidden",!list.length);
  list.forEach(word=>{const btn=document.createElement("button");btn.type="button";btn.className="type-chip";btn.textContent=word;
-  // 다른 필터에 가려지지 않도록 선택을 풀고 검색
-  btn.onclick=()=>{clearFilters();input.value=word;addRecent(word);search()};wrap.appendChild(btn)});
+  btn.onclick=()=>{const p=all.find(x=>x.name===word);if(p){addRecent(word);showDetail(p)}};wrap.appendChild(btn)});
 }
 function markChips(){
  document.querySelectorAll("#typeChips button").forEach(x=>x.classList.toggle("active",x.dataset.type===selectedType));
@@ -163,7 +162,6 @@ async function loadTypes(){
 input.addEventListener("input",()=>{clearTimeout(searchTimer);searchTimer=setTimeout(search,120)});
 $("#clearBtn").onclick=()=>{input.value="";search();input.focus()};
 $("#sortSelect").onchange=search;
-input.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing){addRecent(input.value);search();input.blur()}});
 $("#recentClear").onclick=()=>{cacheSet(RECENT_KEY,[]);renderRecent()};
 setupInitials();renderRecent();
 $("#closeDialog").onclick=()=>$("#detailDialog").close();
