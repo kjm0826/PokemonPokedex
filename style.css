@@ -487,3 +487,5 @@ body.tv-mirror .color-send-btn{display:none}
 .world-layout .world-character-thumb{object-fit:contain}
 .world-test-note{margin-top:18px}
 @media(min-width:560px){.world-group-filter button{font-size:13px;padding:9px 14px}}
+
+.world-character-sprite{display:block;background-image:var(--sprite-url);background-repeat:no-repeat;background-size:500% 300%;background-position:calc(var(--sprite-x) * 25%) calc(var(--sprite-y) * 50%);background-color:#f7f8fa;border-radius:10px;}
