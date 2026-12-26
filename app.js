@@ -2,7 +2,7 @@ const API="https://pokeapi.co/api/v2";
 const NAMES_CSV="https://raw.githubusercontent.com/PokeAPI/pokeapi/master/data/v2/csv/pokemon_species_names.csv";
 const $=s=>document.querySelector(s);
 const input=$("#searchInput"), results=$("#results"), statusEl=$("#status");
-let all=[], filtered=[], shown=0, deferredInstall=null, searchTimer, selectedType='', typePokemonIds={};
+let all=[], filtered=[], shown=0, deferredInstall=null, searchTimer, selectedType='', selectedInitial='', typePokemonIds={};
 const PAGE=40;
 const typeKo={normal:"노말",fire:"불꽃",water:"물",electric:"전기",grass:"풀",ice:"얼음",fighting:"격투",poison:"독",ground:"땅",flying:"비행",psychic:"에스퍼",bug:"벌레",rock:"바위",ghost:"고스트",dragon:"드래곤",dark:"악",steel:"강철",fairy:"페어리"};
 function cacheGet(k){try{return JSON.parse(localStorage.getItem(k)||"null")}catch{return null}}
@@ -36,17 +36,45 @@ function render(reset=true){
   const card=document.createElement("button");card.className="pokemon";
   const cardTypes=Object.keys(typeKo).filter(t=>(typePokemonIds[t]||[]).includes(p.id));
   card.innerHTML=`<div class="art"><img loading="lazy" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${p.id}.png" alt="${p.name}" onerror="this.src='https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${p.id}.png'"></div><div class="pokemon-info"><div class="number">NO. ${String(p.id).padStart(4,"0")}</div><div class="pokemon-name-box"><span class="info-label">포켓몬 이름</span><div class="pname">${p.name}</div><div class="genus">${p.genus}</div></div><div class="pokemon-type-box"><span class="info-label">타입</span><div class="card-types">${cardTypes.map(t=>`<span class="type type-${t}">${typeKo[t]}</span>`).join("")||'<span class="type">정보 없음</span>'}</div></div></div>`;
-  card.addEventListener("click",()=>showDetail(p));results.appendChild(card);
+  card.addEventListener("click",()=>{addRecent(p.name);showDetail(p)});results.appendChild(card);
  });
  $("#resultCount").textContent=`${filtered.length.toLocaleString()}종`;
 }
+// 이름 첫 글자의 초성 (쌍자음은 기본 자음에 포함)
+const INITIALS=[..."ㄱㄱㄴㄷㄷㄹㅁㅂㅂㅅㅅㅇㅈㅈㅊㅋㅌㅍㅎ"];
+function initialOf(name){const code=name.charCodeAt(0)-0xAC00;return code>=0&&code<11172?INITIALS[Math.floor(code/588)]:""}
+// 최근 검색 10개
+const RECENT_KEY="recent-searches-v1";
+function addRecent(word){const v=word.trim();if(!v)return;cacheSet(RECENT_KEY,[v,...(cacheGet(RECENT_KEY)||[]).filter(x=>x!==v)].slice(0,10));renderRecent()}
+function renderRecent(){
+ const list=cacheGet(RECENT_KEY)||[],wrap=$("#recentChips");wrap.innerHTML="";
+ $("#recentBox").classList.toggle("hidden",!list.length);
+ list.forEach(word=>{const btn=document.createElement("button");btn.type="button";btn.className="type-chip";btn.textContent=word;
+  // 다른 필터에 가려지지 않도록 선택을 풀고 검색
+  btn.onclick=()=>{clearFilters();input.value=word;addRecent(word);search()};wrap.appendChild(btn)});
+}
+function markChips(){
+ document.querySelectorAll("#typeChips button").forEach(x=>x.classList.toggle("active",x.dataset.type===selectedType));
+ document.querySelectorAll("#initialChips button").forEach(x=>x.classList.toggle("active",x.textContent===selectedInitial));
+}
+function clearFilters(){selectedType="";selectedInitial="";markChips()}
+function setupInitials(){
+ [...new Set(INITIALS)].forEach(ch=>{const btn=document.createElement("button");btn.type="button";btn.className="type-chip";btn.textContent=ch;
+  btn.onclick=()=>{selectedInitial=selectedInitial===ch?"":ch;if(selectedInitial)$("#sortSelect").value="name";markChips();search()};$("#initialChips").appendChild(btn)});
+ document.querySelectorAll(".filter-tabs button").forEach(tab=>tab.onclick=()=>{
+  document.querySelectorAll(".filter-tabs button").forEach(x=>x.classList.toggle("active",x===tab));
+  $("#initialChips").classList.toggle("hidden",tab.dataset.filter!=="initial");
+  $("#typeChips").classList.toggle("hidden",tab.dataset.filter!=="type");
+  clearFilters();search();
+ });
+}
 function search(){
  const q=input.value.trim().toLocaleLowerCase("ko");
- if(!q&&!selectedType){filtered=[];$("#resultTitle").textContent="포켓몬 검색";$("#resultCount").textContent="이름 또는 타입을 선택해 주세요.";results.innerHTML='<div class="empty"><div class="empty-ball">◎</div><b>포켓몬을 검색하거나 타입을 선택해 보세요</b><span>한글 이름 · 영문 이름 · 도감 번호 · 타입 검색</span></div>';return}
- filtered=all.filter(p=>(!q||p.name.toLocaleLowerCase("ko").includes(q)||p.english.includes(q)||String(p.id)===q)&&(!selectedType||(typePokemonIds[selectedType]||[]).includes(p.id)));
+ if(!q&&!selectedType&&!selectedInitial){filtered=[];$("#resultTitle").textContent="포켓몬 검색";$("#resultCount").textContent="이름을 입력하거나 칩을 선택해 주세요.";results.innerHTML='<div class="empty"><div class="empty-ball">◎</div><b>포켓몬을 검색하거나 칩을 눌러 보세요</b><span>한글 이름 · 영문 이름 · 도감 번호 · ㄱㄴㄷ · 타입 검색</span></div>';return}
+ filtered=all.filter(p=>(!q||p.name.toLocaleLowerCase("ko").includes(q)||p.english.includes(q)||String(p.id)===q)&&(!selectedType||(typePokemonIds[selectedType]||[]).includes(p.id))&&(!selectedInitial||initialOf(p.name)===selectedInitial));
  if($("#sortSelect").value==="name")filtered.sort((a,b)=>a.name.localeCompare(b.name,"ko"));
  else filtered.sort((a,b)=>a.id-b.id);
- $("#resultTitle").textContent=(q?`"${input.value}" 검색 결과`:`${typeKo[selectedType]} 타입 포켓몬`);render();
+ $("#resultTitle").textContent=(q?`"${input.value}" 검색 결과`:selectedInitial?`${selectedInitial}으로 시작하는 포켓몬`:`${typeKo[selectedType]} 타입 포켓몬`);render();
 }
 // 글씨 검사: 글자 모양과 쓴 획을 120x120 격자에서 비교
 // strokes: 칸 중심이 (0,0), 칸 한 변이 1인 좌표의 획 목록
@@ -130,11 +158,14 @@ async function showDetail(p){
 async function loadTypes(){
  const wrap=$('#typeChips');wrap.innerHTML='';const names=Object.keys(typeKo);
  await Promise.all(names.map(async key=>{try{const d=await fetch(API+'/type/'+key).then(r=>r.json());typePokemonIds[key]=d.pokemon.map(x=>Number(x.pokemon.url.match(/\/(\d+)\/?$/)?.[1])).filter(Boolean)}catch{typePokemonIds[key]=[]}}));
- names.forEach(key=>{const btn=document.createElement('button');btn.type='button';btn.className='type-chip';btn.textContent=typeKo[key];btn.dataset.type=key;btn.onclick=()=>{selectedType=selectedType===key?'':key;wrap.querySelectorAll('button').forEach(x=>x.classList.toggle('active',x.dataset.type===selectedType));search()};wrap.appendChild(btn)});
+ names.forEach(key=>{const btn=document.createElement('button');btn.type='button';btn.className='type-chip';btn.textContent=typeKo[key];btn.dataset.type=key;btn.onclick=()=>{selectedType=selectedType===key?'':key;markChips();search()};wrap.appendChild(btn)});
 }
 input.addEventListener("input",()=>{clearTimeout(searchTimer);searchTimer=setTimeout(search,120)});
 $("#clearBtn").onclick=()=>{input.value="";search();input.focus()};
 $("#sortSelect").onchange=search;
+input.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing){addRecent(input.value);search();input.blur()}});
+$("#recentClear").onclick=()=>{cacheSet(RECENT_KEY,[]);renderRecent()};
+setupInitials();renderRecent();
 $("#closeDialog").onclick=()=>$("#detailDialog").close();
 const observer=new IntersectionObserver(entries=>{if(entries[0].isIntersecting&&shown<filtered.length)render(false)});
 observer.observe($("#sentinel"));
@@ -147,4 +178,4 @@ window.addEventListener("appinstalled",()=>installBtn.classList.add("hidden"));
 installBtn.onclick=async()=>{if(!deferredInstall){installDialog.showModal();return}deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null};
 $("#closeInstall").onclick=()=>installDialog.close();
 if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(console.warn));
-getNames().then(()=>loadTypes()).then(()=>{if(input.value||selectedType)search()}).catch(e=>{statusEl.textContent="데이터를 불러오지 못했습니다. 네트워크 연결을 확인해 주세요.";console.error(e)});
+getNames().then(()=>loadTypes()).then(()=>{if(input.value||selectedType||selectedInitial)search()}).catch(e=>{statusEl.textContent="데이터를 불러오지 못했습니다. 네트워크 연결을 확인해 주세요.";console.error(e)});

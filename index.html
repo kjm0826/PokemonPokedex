@@ -9,7 +9,7 @@
   <link rel="apple-touch-icon" href="./icons/icon-192.png">
   <link rel="icon" href="./icons/pokeball.svg" type="image/svg+xml">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-  <link rel="stylesheet" href="./style.css?v=22">
+  <link rel="stylesheet" href="./style.css?v=23">
   <title>포켓몬 도감</title>
 </head>
 <body>
@@ -27,7 +27,8 @@
         <input id="searchInput" type="search" placeholder="예: 피카츄, 25" autocomplete="off">
         <button id="clearBtn" aria-label="검색어 지우기">×</button>
       </div>
-      <div class="status" id="status">한글 이름 데이터를 불러오는 중...</div><div class="type-filter"><b>타입으로 찾기</b><div id="typeChips" class="type-chips"></div></div>
+      <div class="status" id="status">한글 이름 데이터를 불러오는 중...</div><div class="type-filter"><div class="filter-tabs"><button type="button" data-filter="initial" class="active">ㄱㄴㄷ으로 찾기</button><button type="button" data-filter="type">타입으로 찾기</button></div><div id="initialChips" class="type-chips"></div><div id="typeChips" class="type-chips hidden"></div></div>
+      <div id="recentBox" class="recent-box hidden"><div class="recent-head"><b>최근 검색</b><button type="button" id="recentClear">모두 지우기</button></div><div id="recentChips" class="type-chips"></div></div>
     </section>
     <section class="toolbar">
       <div><b id="resultTitle">포켓몬 검색</b><small id="resultCount">이름을 입력해 주세요.</small></div>
@@ -62,6 +63,6 @@
   <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
   <script src="./tv-connect.js?v=2"></script>
   <script src="./color.js?v=18"></script>
-  <script src="./app.js?v=12"></script>
+  <script src="./app.js?v=13"></script>
 </body>
 </html>
