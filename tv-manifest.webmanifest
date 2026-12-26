@@ -5,7 +5,7 @@
   "id": "./tv.html",
   "start_url": "./tv.html",
   "scope": "./",
-  "display": "standalone",
+  "display": "fullscreen",
   "orientation": "landscape",
   "background_color": "#e7f3e9",
   "theme_color": "#dcefe0",
@@ -28,5 +28,9 @@
       "type": "image/png",
       "purpose": "maskable"
     }
+  ],
+  "display_override": [
+    "fullscreen",
+    "standalone"
   ]
 }
