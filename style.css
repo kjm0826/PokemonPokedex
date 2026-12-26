@@ -413,3 +413,17 @@ body.tv-mirror .color-send-btn{display:none}
 .world-color-detail .practice{width:100%}
 #worldColoring .color-board{max-width:600px;margin:0 auto}
 @media(min-width:560px){.world-character-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.world-character-thumb{height:132px}}
+
+
+/* 타요·고고다이노 좌측 정렬 메뉴 */
+.world-layout{display:grid;grid-template-columns:76px minmax(0,1fr);gap:12px;align-items:start;margin:18px 0}
+.world-side-menu{position:sticky;top:76px;display:flex;flex-direction:column;gap:8px}
+.world-side-menu button{min-height:64px;padding:9px 5px;border:1px solid #e4e9f1;border-radius:13px;background:#fff;color:var(--g600);font-size:15px;font-weight:850;line-height:1.2;box-shadow:0 2px 8px #1428460a}
+.world-side-menu button small{font-size:10px;font-weight:650;color:var(--g500)}
+.world-side-menu button.active{background:var(--blue-weak);border-color:#9fc5ff;color:#1b64da}
+.world-menu-empty{grid-column:1/-1;min-height:160px;display:grid;place-items:center;text-align:center;color:var(--g500);font-size:13px;background:#fff;border-radius:16px;padding:18px}
+.world-layout .world-character-grid{margin:0;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.world-layout .world-character-card{min-height:160px;padding:9px;border-radius:15px}
+.world-layout .world-character-thumb{height:94px}
+@media(min-width:760px){.world-layout{grid-template-columns:92px minmax(0,1fr)}.world-side-menu button{min-height:76px}.world-layout .world-character-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.world-layout .world-character-thumb{height:130px}}
+@media(max-width:380px){.world-layout{grid-template-columns:66px minmax(0,1fr);gap:8px}.world-side-menu button{font-size:13px;min-height:58px}.world-side-menu button small{font-size:9px}.world-layout .world-character-grid{gap:7px}.world-layout .world-character-card{min-height:142px}.world-layout .world-character-thumb{height:78px}}
