@@ -143,7 +143,7 @@ function setupColoring(root,url,name,id){
   // 아이폰·아이패드는 공유창의 "이미지 저장"이 사진 앱에 들어감
   const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
   const file=new File([blob],fileName,{type:'image/png'});
-  if(ios&&navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file]});say('✓ 파일 준비됨')}catch(e){if(e.name!=='AbortError')say('저장 실패')}return}
-  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fileName;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),10000);say('✓ 저장했어요');
+  if(ios&&navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file]});say('✓ 파일 준비됨')}catch(e){if(e.name!=='AbortError')say('내보내기 실패')}return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fileName;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),10000);say('✓ 파일 준비됨');
  };
 }
