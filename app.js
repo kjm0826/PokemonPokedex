@@ -2,7 +2,7 @@ const API="https://pokeapi.co/api/v2";
 const NAMES_CSV="https://raw.githubusercontent.com/PokeAPI/pokeapi/master/data/v2/csv/pokemon_species_names.csv";
 const $=s=>document.querySelector(s);
 const input=$("#searchInput"), results=$("#results"), statusEl=$("#status");
-let all=[], filtered=[], shown=0, deferredInstall=null, searchTimer;
+let all=[], filtered=[], shown=0, deferredInstall=null, searchTimer, selectedType='', typePokemonIds={};
 const PAGE=40;
 const typeKo={normal:"노말",fire:"불꽃",water:"물",electric:"전기",grass:"풀",ice:"얼음",fighting:"격투",poison:"독",ground:"땅",flying:"비행",psychic:"에스퍼",bug:"벌레",rock:"바위",ghost:"고스트",dragon:"드래곤",dark:"악",steel:"강철",fairy:"페어리"};
 function cacheGet(k){try{return JSON.parse(localStorage.getItem(k)||"null")}catch{return null}}
@@ -39,32 +39,25 @@ function render(reset=true){
 }
 function search(){
  const q=input.value.trim().toLocaleLowerCase("ko");
- if(!q){filtered=[];$("#resultTitle").textContent="포켓몬 검색";$("#resultCount").textContent="이름을 입력해 주세요.";results.innerHTML='<div class="empty"><div class="empty-ball">◎</div><b>포켓몬을 검색해 보세요</b><span>한글 이름으로도 찾을 수 있어요.</span></div>';return}
- filtered=all.filter(p=>p.name.toLocaleLowerCase("ko").includes(q)||p.english.includes(q)||String(p.id)===q);
+ if(!q&&!selectedType){filtered=[];$("#resultTitle").textContent="포켓몬 검색";$("#resultCount").textContent="이름 또는 타입을 선택해 주세요.";results.innerHTML='<div class="empty"><div class="empty-ball">◎</div><b>포켓몬을 검색하거나 타입을 선택해 보세요</b><span>한글 이름 · 영문 이름 · 도감 번호 · 타입 검색</span></div>';return}
+ filtered=all.filter(p=>(!q||p.name.toLocaleLowerCase("ko").includes(q)||p.english.includes(q)||String(p.id)===q)&&(!selectedType||(typePokemonIds[selectedType]||[]).includes(p.id)));
  if($("#sortSelect").value==="name")filtered.sort((a,b)=>a.name.localeCompare(b.name,"ko"));
  else filtered.sort((a,b)=>a.id-b.id);
  $("#resultTitle").textContent=`"${input.value}" 검색 결과`;render();
 }
 function setupWritingPractice(name){
- const canvas=$("#writingCanvas"), ctx=canvas.getContext("2d"), clearBtn=$("#clearWritingBtn");
- if(!canvas||!ctx)return;
- let drawing=false,last=null;
- function paintGuide(){
-  const rect=canvas.getBoundingClientRect(),dpr=window.devicePixelRatio||1;
-  canvas.width=Math.max(1,Math.round(rect.width*dpr));canvas.height=Math.max(1,Math.round(rect.height*dpr));
-  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,rect.width,rect.height);
-  ctx.save();ctx.textAlign="center";ctx.textBaseline="middle";
-  const size=Math.min(76,rect.width/(Math.max(2,[...name].length)*0.95));
-  ctx.font="800 "+size+"px system-ui, sans-serif";ctx.lineWidth=1.5;ctx.setLineDash([5,5]);
-  ctx.strokeStyle="#cbd3e1";ctx.fillStyle="#edf0f5";
-  ctx.strokeText(name,rect.width/2,rect.height/2);ctx.fillText(name,rect.width/2,rect.height/2);ctx.restore();
- }
- function point(e){const r=canvas.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}}
- canvas.onpointerdown=e=>{drawing=true;last=point(e);canvas.setPointerCapture(e.pointerId)};
- canvas.onpointermove=e=>{if(!drawing)return;const p=point(e);ctx.beginPath();ctx.moveTo(last.x,last.y);ctx.lineTo(p.x,p.y);ctx.strokeStyle="#ef5350";ctx.lineWidth=5;ctx.lineCap="round";ctx.lineJoin="round";ctx.stroke();last=p};
- const stop=()=>{drawing=false;last=null};
- canvas.onpointerup=stop;canvas.onpointercancel=stop;canvas.onlostpointercapture=stop;
- clearBtn.onclick=paintGuide;requestAnimationFrame(paintGuide);
+ const area=$('#writingCells'),clearBtn=$('#clearWritingBtn');if(!area)return;area.innerHTML='';const resetters=[];
+ [...name].forEach(ch=>{
+  const cell=document.createElement('div');cell.className='writing-cell';const canvas=document.createElement('canvas');canvas.className='writing-char';
+  const feedback=document.createElement('small');feedback.className='writing-feedback';feedback.textContent='따라 써 보세요';cell.append(canvas,feedback);area.appendChild(cell);
+  const ctx=canvas.getContext('2d');let drawing=false,last=null,distance=0,done=false;
+  function paint(){const r=canvas.getBoundingClientRect(),dpr=devicePixelRatio||1;canvas.width=Math.max(1,Math.round(r.width*dpr));canvas.height=Math.max(1,Math.round(r.height*dpr));ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,r.width,r.height);ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='800 '+Math.min(76,r.height*.68)+'px system-ui,sans-serif';ctx.fillStyle='#e5e9f0';ctx.fillText(ch,r.width/2,r.height/2)}
+  function point(e){const r=canvas.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}}
+  canvas.onpointerdown=e=>{if(done)return;drawing=true;last=point(e);canvas.setPointerCapture(e.pointerId)};
+  canvas.onpointermove=e=>{if(!drawing||done)return;const p=point(e);distance+=Math.hypot(p.x-last.x,p.y-last.y);ctx.beginPath();ctx.moveTo(last.x,last.y);ctx.lineTo(p.x,p.y);ctx.strokeStyle='#ef5350';ctx.lineWidth=7;ctx.lineCap='round';ctx.lineJoin='round';ctx.stroke();last=p;if(distance>95){done=true;feedback.textContent='✓ 잘했어요!';feedback.classList.add('is-done');canvas.classList.add('is-done')}};
+  const stop=()=>{drawing=false;last=null};canvas.onpointerup=stop;canvas.onpointercancel=stop;canvas.onlostpointercapture=stop;
+  resetters.push(()=>{distance=0;done=false;feedback.textContent='따라 써 보세요';feedback.classList.remove('is-done');canvas.classList.remove('is-done');paint()});requestAnimationFrame(paint);
+ });clearBtn.onclick=()=>resetters.forEach(fn=>fn());
 }
 async function showDetail(p){
  const dlg=$("#detailDialog"), box=$("#detailContent");
@@ -74,9 +67,14 @@ async function showDetail(p){
   const types=data.types.map(t=>typeKo[t.type.name]||t.type.name);
   const abilities=data.abilities.map(a=>a.ability.name.replaceAll("-"," ")).join(", ");
   const image=data.sprites.other?.["official-artwork"]?.front_default||data.sprites.front_default;
-  box.innerHTML=`<div class="detail"><div class="detail-art"><img src="${image}" alt="${p.name}"></div><div class="detail-num">NO. ${String(p.id).padStart(4,"0")} · ${p.english}</div><h2>${p.name}</h2><div class="types">${types.map(t=>`<span class="type">${t}</span>`).join("")}</div><div class="stats"><div class="stat"><b>${(data.height/10).toFixed(1)}m</b><small>키</small></div><div class="stat"><b>${(data.weight/10).toFixed(1)}kg</b><small>몸무게</small></div><div class="stat"><b>${data.stats.reduce((s,x)=>s+x.base_stat,0)}</b><small>종족값 합계</small></div></div><div class="abilities">특성 · ${abilities}</div><section class="writing-practice"><div class="writing-heading"><div><b>이름 따라쓰기</b><small>연한 글씨를 따라 손가락으로 써 보세요.</small></div><button type="button" id="clearWritingBtn">지우기 ↻</button></div><canvas id="writingCanvas" aria-label="${p.name} 이름 따라쓰기"></canvas></section></div>`;
+  box.innerHTML=`<div class="detail"><div class="detail-art"><img src="${image}" alt="${p.name}"></div><div class="detail-num">NO. ${String(p.id).padStart(4,"0")} · ${p.english}</div><h2>${p.name}</h2><div class="types">${types.map(t=>`<span class="type">${t}</span>`).join("")}</div><div class="stats"><div class="stat"><b>${(data.height/10).toFixed(1)}m</b><small>키</small></div><div class="stat"><b>${(data.weight/10).toFixed(1)}kg</b><small>몸무게</small></div><div class="stat"><b>${data.stats.reduce((s,x)=>s+x.base_stat,0)}</b><small>종족값 합계</small></div></div><div class="abilities">특성 · ${abilities}</div><section class="writing-practice"><div class="writing-heading"><div><b>이름 따라쓰기</b><small>글자 칸마다 크게 따라 쓰고 완료 표시를 확인하세요.</small></div><button type="button" id="clearWritingBtn">전체 지우기 ↻</button></div><div id="writingCells" class="writing-cells"></div></section></div>`;
   setupWritingPractice(p.name);
  }catch{box.innerHTML='<div class="empty"><b>상세 정보를 불러오지 못했습니다.</b><span>잠시 후 다시 시도해 주세요.</span></div>'}
+}
+async function loadTypes(){
+ const wrap=$('#typeChips');wrap.innerHTML='';const names=Object.keys(typeKo);
+ await Promise.all(names.map(async key=>{try{const d=await fetch(API+'/type/'+key).then(r=>r.json());typePokemonIds[key]=d.pokemon.map(x=>Number(x.pokemon.url.match(/\/(\d+)\/?$/)?.[1])).filter(Boolean)}catch{typePokemonIds[key]=[]}}));
+ names.forEach(key=>{const btn=document.createElement('button');btn.type='button';btn.className='type-chip';btn.textContent=typeKo[key];btn.dataset.type=key;btn.onclick=()=>{selectedType=selectedType===key?'':key;wrap.querySelectorAll('button').forEach(x=>x.classList.toggle('active',x.dataset.type===selectedType));search()};wrap.appendChild(btn)});
 }
 input.addEventListener("input",()=>{clearTimeout(searchTimer);searchTimer=setTimeout(search,120)});
 $("#clearBtn").onclick=()=>{input.value="";search();input.focus()};
@@ -87,4 +85,4 @@ observer.observe($("#sentinel"));
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstall=e;$("#installBtn").classList.remove("hidden")});
 $("#installBtn").onclick=async()=>{if(!deferredInstall)return;deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;$("#installBtn").classList.add("hidden")};
 if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(console.warn));
-getNames().then(()=>{if(input.value)search()}).catch(e=>{statusEl.textContent="데이터를 불러오지 못했습니다. 네트워크 연결을 확인해 주세요.";console.error(e)});
+getNames().then(()=>loadTypes()).then(()=>{if(input.value||selectedType)search()}).catch(e=>{statusEl.textContent="데이터를 불러오지 못했습니다. 네트워크 연결을 확인해 주세요.";console.error(e)});
