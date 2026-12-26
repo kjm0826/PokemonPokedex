@@ -56,7 +56,7 @@ function setupColoring(root,url,name,id){
  const sendTvFrame=()=>{if(!tvConn||!tvConn.open)return;const frame=document.createElement('canvas');frame.width=frame.height=COLOR_SIZE;const fctx=frame.getContext('2d');fctx.fillStyle='#fff';fctx.fillRect(0,0,COLOR_SIZE,COLOR_SIZE);fctx.drawImage(paint,0,0);fctx.drawImage(lines,0,0);try{tvConn.send({type:'pokemon-frame',image:frame.toDataURL('image/jpeg',.82),name:name})}catch(e){console.warn('TV 전송 실패',e)}};
  const queueTvFrame=()=>{clearTimeout(tvTimer);tvTimer=setTimeout(sendTvFrame,180)};
  tvBtn.onclick=()=>{if(tvConn&&tvConn.open){tvConn.close();tvConn=null;tvBtn.textContent='TV로 보내기';sayTv('TV 연결을 끊었어요');return}const target=prompt('스탠바이미 TV 화면에 표시된 연결 코드를 입력하세요.');if(!target)return;if(!window.Peer){alert('연결 모듈을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.');return}tvBtn.disabled=true;tvBtn.textContent='연결 중...';tvPeer=new Peer();tvPeer.on('open',()=>{tvConn=tvPeer.connect(target.trim(),{reliable:true});tvConn.on('open',()=>{tvBtn.disabled=false;tvBtn.textContent='TV 연결 끊기';sendTvFrame();sayTv('✓ TV 연결 완료')});tvConn.on('error',()=>{tvBtn.disabled=false;tvBtn.textContent='TV로 보내기';alert('TV 연결에 실패했어요. TV 연결 코드를 확인해 주세요.')});tvConn.on('close',()=>{tvBtn.disabled=false;tvBtn.textContent='TV로 보내기';tvConn=null})});tvPeer.on('error',e=>{tvBtn.disabled=false;tvBtn.textContent='TV로 보내기';alert('연결 서버 오류: '+e.type)})};
- const sayTv=t=>{tvBtn.textContent=t;setTimeout(()=>{if(tvBtn.isConnected)tvBtn.textContent='TV 연결 끊기';else if(tvBtn.textContent===t)tvBtn.textContent='TV로 보내기'},2200)};
+ const sayTv=t=>{tvBtn.textContent=t;setTimeout(()=>{if(tvConn&&tvConn.open)tvBtn.textContent='TV 연결 끊기';else if(tvBtn.textContent===t)tvBtn.textContent='TV로 보내기'},2200)};
  const ctx=paint.getContext('2d',{willReadFrequently:true});
  let color=PALETTE[0][1],tool='fill',mask=null,active=null,history=[];
  const snapshot=()=>{history.push(ctx.getImageData(0,0,COLOR_SIZE,COLOR_SIZE));if(history.length>12)history.shift()};
@@ -81,7 +81,7 @@ function setupColoring(root,url,name,id){
   if(tool==='fill'){const x=Math.floor(p.x),y=Math.floor(p.y);if(x<0||y<0||x>=COLOR_SIZE||y>=COLOR_SIZE||mask[y*COLOR_SIZE+x])return;
    snapshot();const img=ctx.getImageData(0,0,COLOR_SIZE,COLOR_SIZE),n=parseInt(color.slice(1),16);floodFill(img.data,mask,COLOR_SIZE,COLOR_SIZE,x,y,[n>>16,(n>>8)&255,n&255]);ctx.putImageData(img,0,0);queueTvFrame();return}
   snapshot();active={id:e.pointerId,last:p};stroke(p,p);paint.setPointerCapture(e.pointerId)};
- paint.onpointermove=e=>{if(!active||e.pointerId!==active.id)return;const p=point(e);stroke(active.last,p);active.last=p};
+ paint.onpointermove=e=>{if(!active||e.pointerId!==active.id)return;const p=point(e);stroke(active.last,p);active.last=p;queueTvFrame()};
  paint.onpointerup=paint.onpointercancel=paint.onlostpointercapture=e=>{if(active&&e.pointerId===active.id){active=null;queueTvFrame()}};
  const choose=(selector,target)=>root.querySelectorAll(selector).forEach(b=>b.classList.toggle('active',b===target));
  root.querySelectorAll('.swatch').forEach(b=>b.onclick=()=>{color=b.dataset.color;choose('.swatch',b);if(tool==='erase')root.querySelector('[data-tool=fill]').click()});
