@@ -2,7 +2,7 @@ const API="https://pokeapi.co/api/v2";
 const NAMES_CSV="https://raw.githubusercontent.com/PokeAPI/pokeapi/master/data/v2/csv/pokemon_species_names.csv";
 const $=s=>document.querySelector(s);
 const input=$("#searchInput"), results=$("#results"), statusEl=$("#status");
-let all=[], filtered=[], shown=0, deferredInstall=null, searchTimer, selectedType='', selectedInitial='', activeSort='name', typePokemonIds={};
+let all=[], filtered=[], shown=0, deferredInstall=null, searchTimer, selectedType='', selectedInitial='', activeSort='name', typePokemonIds={}, activeDex='normal', megaPokemon=[], megaLoaded=false;
 const PAGE=40;
 let activeWorld="pokemon";
 function setupWorldTabs(){
@@ -122,15 +122,36 @@ function setupInitials(){
  [...new Set(INITIALS)].forEach(ch=>{const btn=document.createElement("button");btn.type="button";btn.className="type-chip";btn.textContent=ch;
   btn.onclick=()=>{selectedInitial=selectedInitial===ch?"":ch;if(selectedInitial)activeSort="name";markChips();markSortChips();search()};$("#initialChips").appendChild(btn)});
 }
-function search(){
+async function loadMegaPokemon(){
+ if(megaLoaded)return;
+ statusEl.textContent="메가진화 포켓몬을 불러오는 중...";
+ const list=await fetch(API+"/pokemon?limit=20000").then(r=>{if(!r.ok)throw Error("메가진화 목록 요청 실패");return r.json()});
+ const forms=list.results.filter(x=>/-mega(?:-[xy])?$/.test(x.name));
+ const entries=await Promise.all(forms.map(async form=>{
+  try{
+   const data=await fetch(form.url).then(r=>r.json());
+   const speciesId=Number(data.species.url.match(/\/(\d+)\/?$/)?.[1]);
+   const base=all.find(x=>x.id===speciesId);
+   if(!base)return null;
+   const suffix=form.name.endsWith("-mega-x")?" X":form.name.endsWith("-mega-y")?" Y":"";
+   return {id:data.id,name:"메가"+base.name+suffix,genus:"메가진화",english:form.name,url:form.url,baseName:base.name};
+  }catch{return null}
+ }));
+ megaPokemon=entries.filter(Boolean).sort((a,b)=>a.name.localeCompare(b.name,"ko"));
+ megaLoaded=true;
+ statusEl.textContent="메가진화 도감 준비 완료";
+}
+async function search(){
  const q=input.value.trim().toLocaleLowerCase("ko");
- if(!q&&!selectedType&&!selectedInitial&&activeSort!=="recent"){filtered=[];$("#resultTitle").textContent="포켓몬 검색";$("#resultCount").textContent="이름을 입력하거나 칩을 선택해 주세요.";results.innerHTML='<div class="empty"><div class="empty-ball">◎</div><b>포켓몬을 검색하거나 칩을 눌러 보세요</b><span>한글 이름 · 영문 이름 · 도감 번호 · ㄱㄴㄷ · 타입 검색</span></div>';return}
- filtered=all.filter(p=>(!q||p.name.toLocaleLowerCase("ko").includes(q)||p.english.includes(q)||String(p.id)===q)&&(!selectedType||(typePokemonIds[selectedType]||[]).includes(p.id))&&(!selectedInitial||initialOf(p.name)===selectedInitial));
+ if(activeDex==="mega"&&!megaLoaded){try{await loadMegaPokemon()}catch(e){statusEl.textContent="메가진화 목록을 불러오지 못했습니다.";return}}
+ if(!q&&!selectedType&&!selectedInitial&&activeSort!=="recent"&&activeDex==="normal"){filtered=[];$("#resultTitle").textContent="포켓몬 검색";$("#resultCount").textContent="이름을 입력하거나 칩을 선택해 주세요.";results.innerHTML='<div class="empty"><div class="empty-ball">◎</div><b>포켓몬을 검색하거나 칩을 눌러 보세요</b><span>한글 이름 · 영문 이름 · 도감 번호 · ㄱㄴㄷ · 타입 검색</span></div>';return}
+ const source=activeDex==='mega'?megaPokemon:all;
+ filtered=source.filter(p=>(!q||p.name.toLocaleLowerCase("ko").includes(q)||p.english.includes(q)||String(p.id)===q||p.baseName?.toLocaleLowerCase("ko").includes(q))&&(!selectedType||(typePokemonIds[selectedType]||[]).includes(p.id))&&(!selectedInitial||initialOf(p.name)===selectedInitial));
  if(activeSort==="recent"){
   const recent=cacheGet(RECENT_KEY)||[];
   filtered.sort((a,b)=>{const ai=recent.indexOf(a.name),bi=recent.indexOf(b.name);return (ai<0?999:ai)-(bi<0?999:bi)||a.name.localeCompare(b.name,"ko")});
  }else filtered.sort((a,b)=>a.name.localeCompare(b.name,"ko"));
- $("#resultTitle").textContent=(q?`"${input.value}" 검색 결과`:[selectedType&&`${typeKo[selectedType]} 타입`,selectedInitial&&`${selectedInitial} 시작`].filter(Boolean).join(" · ")+" 포켓몬");render();
+ $("#resultTitle").textContent=(activeDex==="mega"?"메가진화 · ":"")+(q?`"${input.value}" 검색 결과`:[selectedType&&`${typeKo[selectedType]} 타입`,selectedInitial&&`${selectedInitial} 시작`].filter(Boolean).join(" · ")+" 포켓몬");render();
 }
 // 글씨 검사: 글자 모양과 쓴 획을 120x120 격자에서 비교
 // strokes: 칸 중심이 (0,0), 칸 한 변이 1인 좌표의 획 목록
@@ -219,6 +240,8 @@ async function loadTypes(){
 input.addEventListener("input",()=>{clearTimeout(searchTimer);searchTimer=setTimeout(search,120)});
 $("#clearBtn").onclick=()=>{input.value="";search();input.focus()};
 $("#pokemonSortChips").querySelectorAll("button").forEach(btn=>btn.addEventListener("click",()=>{activeSort=btn.dataset.sort;markSortChips();search()}));
+$("#normalDexBtn").addEventListener("click",()=>{activeDex="normal";$("#normalDexBtn").classList.add("active");$("#megaDexBtn").classList.remove("active");search()});
+$("#megaDexBtn").addEventListener("click",()=>{activeDex="mega";$("#megaDexBtn").classList.add("active");$("#normalDexBtn").classList.remove("active");search()});
 $("#recentClear").onclick=()=>{cacheSet(RECENT_KEY,[]);renderRecent()};
 setupWorldTabs();setupInitials();renderRecent();
 $("#closeDialog").onclick=()=>$("#detailDialog").close();
