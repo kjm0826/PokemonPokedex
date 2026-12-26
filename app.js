@@ -32,7 +32,7 @@ function render(reset=true){
  if(!chunk.length&&shown===0){results.innerHTML='<div class="empty"><div class="empty-ball">⌕</div><b>검색 결과가 없습니다</b><span>다른 이름으로 검색해 보세요.</span></div>';return}
  chunk.forEach(p=>{
   const card=document.createElement("button");card.className="pokemon";
-  card.innerHTML=`<div class="art"><img loading="lazy" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${p.id}.png" alt="${p.name}" onerror="this.src='https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${p.id}.png'"></div><div class="number">NO. ${String(p.id).padStart(4,"0")}</div><div class="pname">${p.name}</div><div class="ename">${p.english}</div>`;
+  card.innerHTML=`<div class="art"><img loading="lazy" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${p.id}.png" alt="${p.name}" onerror="this.src='https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${p.id}.png'"></div><div class="number">NO. ${String(p.id).padStart(4,"0")}</div><div class="pname">${p.name}</div>`;
   card.addEventListener("click",()=>showDetail(p));results.appendChild(card);
  });
  $("#resultCount").textContent=`${filtered.length.toLocaleString()}종`;
@@ -50,13 +50,13 @@ function setupWritingPractice(name){
  [...name].forEach(ch=>{
   const cell=document.createElement('div');cell.className='writing-cell';const canvas=document.createElement('canvas');canvas.className='writing-char';
   const feedback=document.createElement('small');feedback.className='writing-feedback';feedback.textContent='따라 써 보세요';cell.append(canvas,feedback);area.appendChild(cell);
-  const ctx=canvas.getContext('2d');let drawing=false,last=null,distance=0,done=false;
+  const ctx=canvas.getContext('2d');let drawing=false,last=null,distance=0,done=false,strokeCount=0,startedAt=0;
   function paint(){const r=canvas.getBoundingClientRect(),dpr=devicePixelRatio||1;canvas.width=Math.max(1,Math.round(r.width*dpr));canvas.height=Math.max(1,Math.round(r.height*dpr));ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,r.width,r.height);ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='800 '+Math.min(76,r.height*.68)+'px system-ui,sans-serif';ctx.fillStyle='#e5e9f0';ctx.fillText(ch,r.width/2,r.height/2)}
   function point(e){const r=canvas.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}}
-  canvas.onpointerdown=e=>{if(done)return;drawing=true;last=point(e);canvas.setPointerCapture(e.pointerId)};
-  canvas.onpointermove=e=>{if(!drawing||done)return;const p=point(e);distance+=Math.hypot(p.x-last.x,p.y-last.y);ctx.beginPath();ctx.moveTo(last.x,last.y);ctx.lineTo(p.x,p.y);ctx.strokeStyle='#ef5350';ctx.lineWidth=7;ctx.lineCap='round';ctx.lineJoin='round';ctx.stroke();last=p;if(distance>95){done=true;feedback.textContent='✓ 작성 완료!';feedback.classList.add('is-done');canvas.classList.add('is-done')}};
+  canvas.onpointerdown=e=>{if(done)return;if(!startedAt)startedAt=Date.now();drawing=true;strokeCount++;last=point(e);canvas.setPointerCapture(e.pointerId)};
+  canvas.onpointermove=e=>{if(!drawing||done)return;const p=point(e);distance+=Math.hypot(p.x-last.x,p.y-last.y);ctx.beginPath();ctx.moveTo(last.x,last.y);ctx.lineTo(p.x,p.y);ctx.strokeStyle='#ef5350';ctx.lineWidth=7;ctx.lineCap='round';ctx.lineJoin='round';ctx.stroke();last=p;if(distance>=220&&strokeCount>=3&&Date.now()-startedAt>=2500){done=true;feedback.textContent='✓ 잘했어요!';feedback.classList.add('is-done');canvas.classList.add('is-done')}};
   const stop=()=>{drawing=false;last=null};canvas.onpointerup=stop;canvas.onpointercancel=stop;canvas.onlostpointercapture=stop;
-  resetters.push(()=>{distance=0;done=false;feedback.textContent='따라 써 보세요';feedback.classList.remove('is-done');canvas.classList.remove('is-done');paint()});requestAnimationFrame(paint);
+  resetters.push(()=>{distance=0;strokeCount=0;startedAt=0;done=false;feedback.textContent='천천히 따라 써 보세요';feedback.classList.remove('is-done');canvas.classList.remove('is-done');paint()});requestAnimationFrame(paint);
  });clearBtn.onclick=()=>resetters.forEach(fn=>fn());
 }
 async function showDetail(p){
@@ -67,7 +67,7 @@ async function showDetail(p){
   const types=data.types.map(t=>typeKo[t.type.name]||t.type.name);
   const abilities=data.abilities.map(a=>a.ability.name.replaceAll("-"," ")).join(", ");
   const image=data.sprites.other?.["official-artwork"]?.front_default||data.sprites.front_default;
-  box.innerHTML=`<div class="detail"><div class="detail-art"><img src="${image}" alt="${p.name}"></div><div class="detail-num">NO. ${String(p.id).padStart(4,"0")} · ${p.english}</div><h2>${p.name}</h2><div class="types">${types.map(t=>`<span class="type">${t}</span>`).join("")}</div><div class="stats"><div class="stat"><b>${(data.height/10).toFixed(1)}m</b><small>키</small></div><div class="stat"><b>${(data.weight/10).toFixed(1)}kg</b><small>몸무게</small></div><div class="stat"><b>${data.stats.reduce((s,x)=>s+x.base_stat,0)}</b><small>종족값 합계</small></div></div><div class="abilities">특성 · ${abilities}</div><section class="writing-practice"><div class="writing-heading"><div><b>이름 따라쓰기</b><small>글자 칸마다 크게 따라 쓰고 완료 표시를 확인하세요.</small></div><button type="button" id="clearWritingBtn">전체 지우기 ↻</button></div><div id="writingCells" class="writing-cells"></div></section></div>`;
+  box.innerHTML=`<div class="detail"><div class="detail-art"><img src="${image}" alt="${p.name}"></div><div class="detail-num">NO. ${String(p.id).padStart(4,"0")} · ${p.english}</div><h2>${p.name}</h2><div class="types">${types.map(t=>`<span class="type">${t}</span>`).join("")}</div><div class="stats"><div class="stat"><b>${(data.height/10).toFixed(1)}m</b><small>키</small></div><div class="stat"><b>${(data.weight/10).toFixed(1)}kg</b><small>몸무게</small></div><div class="stat"><b>${data.stats.reduce((s,x)=>s+x.base_stat,0)}</b><small>종족값 합계</small></div></div><div class="abilities">특성 · ${abilities}</div><section class="writing-practice"><div class="writing-heading"><div><b>이름 따라쓰기</b><small>글자마다 획을 나누어 천천히 써 보세요. 충분히 연습하면 완료돼요.</small></div><button type="button" id="clearWritingBtn">전체 지우기 ↻</button></div><div id="writingCells" class="writing-cells"></div></section></div>`;
   setupWritingPractice(p.name);
  }catch{box.innerHTML='<div class="empty"><b>상세 정보를 불러오지 못했습니다.</b><span>잠시 후 다시 시도해 주세요.</span></div>'}
 }
