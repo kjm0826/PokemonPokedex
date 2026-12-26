@@ -383,3 +383,15 @@ body.tv-mirror .color-send-btn{display:none}
 .world-test-note b{color:#2464bd;font-size:13px}
 @media(min-width:560px){.world-tabs{padding-left:24px;padding-right:24px}.world-test-panel{max-width:900px;margin:auto;padding:32px 24px}.world-character-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-height:500px) and (orientation:landscape){.world-tabs{padding-top:5px;padding-bottom:5px}.world-tab{padding:7px}.world-test-panel{min-height:0;padding-top:14px}}
+
+
+/* 타요·고고다이노 이미지 데생 변환 테스트 */
+.world-character-card{align-items:flex-start;justify-content:flex-start;min-height:150px}
+.world-image-pick{display:inline-flex;align-items:center;justify-content:center;margin-top:7px;min-height:38px;padding:0 14px;border:1px solid #cbdaf1;border-radius:11px;background:#edf4ff;color:#2464bd;font-size:12px;font-weight:800;cursor:pointer}
+.world-image-pick:active{transform:scale(.97);background:#dceaff}
+.world-color-detail .detail-info{padding-bottom:8px}
+.world-color-detail .detail-info h2{margin:8px 0 4px}
+.world-color-detail .practice{width:100%}
+#worldColoring .color-stage{margin-top:0}
+#worldColoring .color-board{max-width:600px;margin:0 auto}
+@media(min-width:560px){.world-character-card{min-height:170px}}
