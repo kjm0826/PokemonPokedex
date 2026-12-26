@@ -19,3 +19,55 @@ html,body,#root,.scene{width:100vw;height:100vh;height:100dvh;min-height:100dvh;
 /* 새 포켓몬이 TV에 도착할 때 통통 튀며 나타남 */
 .pokemon-sprite img.arriving{animation:tvPokemonArrive .72s cubic-bezier(.2,.8,.25,1) both}
 @keyframes tvPokemonArrive{0%{opacity:0;transform:translateY(42px) scale(.35)}65%{opacity:1;transform:translateY(-9px) scale(1.08)}100%{opacity:1;transform:translateY(0) scale(1)}}
+
+
+/* 전송된 포켓몬을 한 화면에 많이 표시 */
+.pokemon-stage{
+ display:grid;
+ grid-template-columns:repeat(10,minmax(0,1fr));
+ grid-auto-rows:minmax(0,1fr);
+ align-content:center;
+ justify-items:center;
+ gap:1.2vh 1vw;
+ padding:3vh 2vw 7vh;
+ overflow-x:hidden;
+ overflow-y:auto;
+}
+.pokemon-sprite{
+ position:relative;
+ left:auto;
+ top:auto;
+ width:100%;
+ height:100%;
+ min-width:0;
+ min-height:0;
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+ animation:none;
+}
+.pokemon-sprite img{
+ display:block;
+ width:100%;
+ height:calc(100% - 19px);
+ min-height:0;
+ object-fit:contain;
+ filter:drop-shadow(0 3px 5px #49634a35);
+}
+.sprite-name{
+ display:block;
+ max-width:100%;
+ margin:0;
+ padding:2px 7px;
+ overflow:hidden;
+ text-overflow:ellipsis;
+ font-size:clamp(9px,.85vw,13px);
+ line-height:15px;
+}
+.pokemon-sprite img.arriving{animation:tvPokemonArrive .72s cubic-bezier(.2,.8,.25,1) both}
+@media(max-width:700px){
+ .pokemon-stage{grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-rows:12vh;gap:1vh 1.5vw;padding:2vh 2vw 7vh;align-content:start}
+ .pokemon-sprite img{height:calc(100% - 17px)}
+ .sprite-name{font-size:10px;line-height:14px}
+}
