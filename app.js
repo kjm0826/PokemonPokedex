@@ -9,70 +9,56 @@ function setupWorldTabs(){
  const tabs=[...document.querySelectorAll(".world-tab")];
  const mainSections=[document.querySelector(".hero"),document.querySelector(".toolbar"),document.querySelector("#results"),document.querySelector("#sentinel")];
  const panel=$("#worldTestPanel");
- const content={
-  tayo:{title:"꼬마버스 타요",tag:"TAYO WORLD",source:"아이코닉스 공식 캐릭터 페이지",sourceUrl:"https://www.iconix.co.kr/works/iconix-detail.php?idx=28",items:[
-   ["타요","https://www.iconix.co.kr/uploaded/product/28/char_d64da0eac192c27d2d2b2f9acd7564d5.png"],
-   ["로기","https://www.iconix.co.kr/uploaded/product/28/char_d6666f71f3e88bebb763e8d9b8190e15.png"],
-   ["라니","https://www.iconix.co.kr/uploaded/product/28/char_55a7add23efb3129849c881c98a7b145.png"],
-   ["가니","https://www.iconix.co.kr/uploaded/product/28/char_0cff497feb783cc64e7cbe4a8a3b0499.png"],
-   ["하나","https://www.iconix.co.kr/uploaded/product/28/char_86b5d63ca25fa9ebc003171c5a12ef87.png"],
-   ["프랭크","https://www.iconix.co.kr/uploaded/product/28/char_205be5639ddefceb92a983191596cd2f.png"],
-   ["패트","https://www.iconix.co.kr/uploaded/product/28/char_0cb66ed4e3586f6eff824d276c3b4107.png"],
-   ["포코","https://www.iconix.co.kr/uploaded/product/28/char_64bada01325763a4ff148d15ec2b7cd8.png"],
-   ["빌리","https://www.iconix.co.kr/uploaded/product/28/char_99b9458553f76a32365c3533fa9dd4d8.png"]
-  ]},
-  dino:{title:"고고 다이노",tag:"GO GO DINO",source:"고고다이노 공식 캐릭터 페이지",sourceUrl:"https://gogodino.imweb.me/episode",items:[
-   ["토모","https://cdn.imweb.me/thumbnail/20250329/b127f824cd7f2.png"],
-   ["핑","https://cdn.imweb.me/thumbnail/20250329/a7a37d18b55e0.png"],
-   ["렉스","https://cdn.imweb.me/thumbnail/20250329/4fbacdd7089da.png"],
-   ["로키","https://cdn.imweb.me/thumbnail/20250329/d8e12b167cd75.png"],
-   ["비키","https://cdn.imweb.me/thumbnail/20250329/370fa481b2289.png"],
-   ["포키","https://cdn.imweb.me/thumbnail/20250329/a32b778a859b3.png"]
-  ]}
- };
- function openWorldColoring(url,name,world){
+ const catalogs=window.WORLD_CHARACTERS||{};
+ let activeWorld="pokemon",activeGroup="전체",activeMode="name";
+ function openWorldColoring(item,world){
   const dlg=$("#detailDialog"),box=$("#detailContent");
-  const id=world+"-"+name.replace(/[^a-zA-Z0-9가-힣]/g,"-");
-  box.innerHTML=`<div class="detail world-color-detail"><div class="detail-info"><div class="detail-art"><img src="${url}" alt="${name}"></div><div class="detail-num">${world==="tayo"?"TAYO WORLD":"GO GO DINO"} · OUTLINE TEST</div><h2>${name}</h2><div class="detail-genus">공식 캐릭터 이미지를 데생으로 변환했어요. 색칠해 보세요!</div></div><div class="practice"><section class="coloring" id="worldColoring"></section></div></div>`;
+  const id=world+"-"+item.name.replace(/[^a-zA-Z0-9가-힣]/g,"-");
+  box.innerHTML=`<div class="detail world-color-detail"><div class="detail-info"><div class="detail-art"><img src="${item.image}" alt="${item.name}"></div><div class="detail-num">${catalogs[world].tag} · ${item.group}</div><h2>${item.name}</h2><div class="detail-genus">공식 캐릭터 이미지로 만든 색칠 도안</div></div><div class="practice"><section class="coloring" id="worldColoring"></section></div></div>`;
   dlg.showModal();
-  setupColoring($("#worldColoring"),url,name,id);
+  setupColoring($("#worldColoring"),item.image,item.name,id);
  }
- function renderWorldCharacters(world,mode="name"){
-  const d=content[world],grid=panel.querySelector(".world-character-grid");
+ function renderWorldCharacters(world){
+  const d=catalogs[world],grid=panel.querySelector(".world-character-grid");
   if(!grid)return;
-  const key="recent-world-"+world+"-v1";
-  const recent=(()=>{try{return JSON.parse(localStorage.getItem(key)||"[]")}catch{return[]}})();
-  const items=[...d.items];
-  if(mode==="recent")items.sort((a,b)=>recent.indexOf(a[0])<0?1:recent.indexOf(b[0])<0?-1:recent.indexOf(a[0])-recent.indexOf(b[0]));
-  else items.sort((a,b)=>a[0].localeCompare(b[0],"ko"));
+  const key="recent-world-"+world+"-v2";
+  let recent=[];try{recent=JSON.parse(localStorage.getItem(key)||"[]")}catch{}
   const query=(panel.querySelector("#worldSearchInput")?.value||"").trim().toLocaleLowerCase("ko");
-   const visible=(mode==="recent"?items.filter(x=>recent.includes(x[0])):items).filter(x=>!query||x[0].toLocaleLowerCase("ko").includes(query));
-  grid.innerHTML=visible.length?visible.map(([name,url],i)=>`<button type="button" class="world-character-card" data-image-url="${url}" data-character="${name}"><span class="world-character-number">0${i+1}</span><img class="world-character-thumb" src="${url}" alt="${name}" loading="lazy" referrerpolicy="no-referrer"><b>${name}</b><small>눌러서 데생 만들기</small></button>`).join(""):'<div class="world-menu-empty">아직 열어본 캐릭터가 없어요.</div>';
-  panel.querySelectorAll(".world-side-menu button").forEach(b=>b.classList.toggle("active",b.dataset.mode===mode));
+  let items=d.items.filter(x=>(activeGroup==="전체"||x.group===activeGroup)&&(!query||x.name.toLocaleLowerCase("ko").includes(query)||x.group.toLocaleLowerCase("ko").includes(query)));
+  if(activeMode==="recent")items.sort((a,b)=>{const ai=recent.indexOf(a.name),bi=recent.indexOf(b.name);return (ai<0?999:ai)-(bi<0?999:bi)||a.name.localeCompare(b.name,"ko")});
+  else items.sort((a,b)=>a.name.localeCompare(b.name,"ko"));
+  grid.innerHTML=items.length?items.map((item,i)=>`<button type="button" class="world-character-card" data-character="${item.name}"><span class="world-character-number">${String(i+1).padStart(2,"0")} · ${item.group}</span><img class="world-character-thumb" src="${item.image}" alt="${item.name}" loading="lazy" referrerpolicy="no-referrer"><b>${item.name}</b><small>눌러서 색칠하기</small></button>`).join(""):'<div class="world-menu-empty">검색 결과가 없어요.</div>';
+  panel.querySelectorAll(".world-group-filter button").forEach(b=>b.classList.toggle("active",b.dataset.group===activeGroup));
+  panel.querySelectorAll(".world-side-menu button").forEach(b=>b.classList.toggle("active",b.dataset.mode===activeMode));
   grid.querySelectorAll(".world-character-card").forEach(card=>card.addEventListener("click",()=>{
-   const name=card.dataset.character;
+   const item=d.items.find(x=>x.name===card.dataset.character);if(!item)return;
    let list=[];try{list=JSON.parse(localStorage.getItem(key)||"[]")}catch{}
-   localStorage.setItem(key,JSON.stringify([name,...list.filter(x=>x!==name)].slice(0,30)));
-   openWorldColoring(card.dataset.imageUrl,name,world);
+   localStorage.setItem(key,JSON.stringify([item.name,...list.filter(x=>x!==item.name)].slice(0,50)));
+   openWorldColoring(item,world);
   }));
+  const count=panel.querySelector("#worldResultCount");
+  if(count)count.textContent=`전체 ${d.items.length}종 중 ${items.length}종`;
  }
  function select(world){
+  activeWorld=world;activeGroup="전체";activeMode="name";
   tabs.forEach(t=>{const on=t.dataset.world===world;t.classList.toggle("active",on);t.setAttribute("aria-selected",String(on))});
   mainSections.forEach(el=>el.classList.toggle("hidden",world!=="pokemon"));
   panel.classList.toggle("hidden",world==="pokemon");
-  if(world!=="pokemon"){
-   const d=content[world];
-   panel.innerHTML=`<section class="world-search-hero"><p class="world-test-eyebrow">${d.tag} · CHARACTER SEARCH</p><h1>어떤 ${world==="tayo"?"타요 버스":"고고다이노"}를 <em>찾고 있나요?</em></h1><p>캐릭터 이름을 검색하거나 아래에서 골라보세요.</p><div class="searchbox world-searchbox"><span class="search-icon">⌕</span><input id="worldSearchInput" type="search" placeholder="${world==="tayo"?"예: 타요, 로기, 라니":"예: 토모, 핑, 렉스"}" autocomplete="off"><button type="button" id="worldSearchClear" aria-label="검색어 지우기">×</button></div></section><div class="world-layout"><aside class="world-side-menu" aria-label="캐릭터 정렬"><button type="button" data-mode="name" class="active">ㄱㄴㄷ<br><small>가나다순</small></button><button type="button" data-mode="recent">최근<br><small>최근 본 항목</small></button></aside><div class="world-character-grid"></div></div><div class="world-test-note"><b>이미지 출처</b><span>${d.source} · <a href="${d.sourceUrl}" target="_blank" rel="noopener">원본 페이지 열기</a><br>이미지를 누르면 기존 색칠 엔진이 배경을 제외하고 외곽선을 추출합니다. 외부 이미지 서버의 접근 정책에 따라 일부 이미지가 로드되지 않을 수 있습니다.</span></div>`;
-   panel.querySelectorAll(".world-side-menu button").forEach(b=>b.addEventListener("click",()=>renderWorldCharacters(world,b.dataset.mode)));
-   renderWorldCharacters(world,"name");
+  const catalog=catalogs[world];
+  if(world!=="pokemon"&&catalog){
+   panel.innerHTML=`<section class="world-search-hero"><p class="world-test-eyebrow">${catalog.tag} · CHARACTER SEARCH</p><h1>어떤 캐릭터를 <em>색칠할까요?</em></h1><p>이름을 검색하거나 팀별로 골라보세요.</p><div class="searchbox world-searchbox"><span class="search-icon">⌕</span><input id="worldSearchInput" type="search" placeholder="캐릭터 이름 검색" autocomplete="off"><button type="button" id="worldSearchClear" aria-label="검색어 지우기">×</button></div><div class="world-result-count" id="worldResultCount"></div></section><div class="world-group-filter" aria-label="캐릭터 분류">${catalog.groups.map(g=>`<button type="button" data-group="${g}" class="${g==="전체"?"active":""}">${g}</button>`).join("")}</div><div class="world-layout"><aside class="world-side-menu" aria-label="캐릭터 정렬"><button type="button" data-mode="name" class="active">ㄱㄴㄷ<br><small>가나다순</small></button><button type="button" data-mode="recent">최근<br><small>최근 본 항목</small></button></aside><div class="world-character-grid"></div></div><div class="world-test-note"><b>공식 이미지 출처</b><span>${catalog.source} · <a href="${catalog.sourceUrl}" target="_blank" rel="noopener">공식 원본 페이지</a><br>캐릭터를 선택하면 기존 색칠 엔진으로 도안이 생성되며, 색칠한 캐릭터만 TV로 전송됩니다.</span></div>`;
+   panel.querySelectorAll(".world-group-filter button").forEach(b=>b.addEventListener("click",()=>{activeGroup=b.dataset.group;renderWorldCharacters(world)}));
+   panel.querySelectorAll(".world-side-menu button").forEach(b=>b.addEventListener("click",()=>{activeMode=b.dataset.mode;renderWorldCharacters(world)}));
+   panel.querySelector("#worldSearchInput").addEventListener("input",()=>renderWorldCharacters(world));
+   panel.querySelector("#worldSearchClear").addEventListener("click",()=>{panel.querySelector("#worldSearchInput").value="";renderWorldCharacters(world);panel.querySelector("#worldSearchInput").focus()});
+   renderWorldCharacters(world);
   }
-  document.querySelector(".brand b").textContent=world==="pokemon"?"포켓몬 도감":content[world].title;
-  document.querySelector(".brand small").textContent=world==="pokemon"?"Pokémon Search":content[world].tag;
+  document.querySelector(".brand b").textContent=world==="pokemon"?"포켓몬 도감":catalog?.title||"포켓몬 도감";
+  document.querySelector(".brand small").textContent=world==="pokemon"?"Pokémon Search":catalog?.tag||"";
  }
  tabs.forEach(t=>t.addEventListener("click",()=>select(t.dataset.world)));
  select("pokemon");
 }
-
 const typeKo={normal:"노말",fire:"불꽃",water:"물",electric:"전기",grass:"풀",ice:"얼음",fighting:"격투",poison:"독",ground:"땅",flying:"비행",psychic:"에스퍼",bug:"벌레",rock:"바위",ghost:"고스트",dragon:"드래곤",dark:"악",steel:"강철",fairy:"페어리"};
 function cacheGet(k){try{return JSON.parse(localStorage.getItem(k)||"null")}catch{return null}}
 function cacheSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}
