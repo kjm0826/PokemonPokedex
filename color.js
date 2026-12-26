@@ -1,5 +1,6 @@
 // 색칠하기: 공식 일러스트를 흰 바탕 밑그림으로 바꾸고 채우기·붓으로 색칠
 const COLOR_SIZE=600;
+const LINE_SIZE=COLOR_SIZE*2; // 밑그림 선은 2배 해상도로 그려 또렷하게
 const PALETTE=[['빨강','#f04452'],['주황','#ff8a1f'],['노랑','#ffd21f'],['연두','#8fd14f'],['초록','#1f9d55'],['하늘','#5cc8f5'],['파랑','#3182f6'],['남색','#274690'],['보라','#8b5cf6'],['분홍','#ff8fbf'],['살구','#ffd2ad'],['베이지','#f3e1a8'],['갈색','#9a6038'],['회색','#9aa3ad'],['검정','#2b2f36'],['흰색','#ffffff']];
 
 // RGBA 픽셀에서 선(1) 위치를 뽑음: 투명 경계 + 색 경계 + 가는 어두운 선
@@ -30,6 +31,27 @@ function lineMask(d,W,H){
   if(group.length<40)group.forEach(p=>thick[p]=0);
  }
  return thick;
+}
+
+// 계단 모양의 선 마스크를 2배로 키워 부드러운 곡선 선으로 그림
+function drawSmoothLines(canvas,mask){
+ const small=document.createElement('canvas');small.width=small.height=COLOR_SIZE;
+ const sx=small.getContext('2d'),src=sx.createImageData(COLOR_SIZE,COLOR_SIZE);
+ for(let i=0;i<mask.length;i++)src.data[i*4+3]=mask[i]*255;
+ sx.putImageData(src,0,0);
+ const N=LINE_SIZE;canvas.width=canvas.height=N;
+ const x=canvas.getContext('2d',{willReadFrequently:true});x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';
+ x.drawImage(small,0,0,N,N);
+ const img=x.getImageData(0,0,N,N),d=img.data;
+ let a=new Float32Array(N*N),b=new Float32Array(N*N);
+ for(let i=0;i<N*N;i++)a[i]=d[i*4+3]/255;
+ // 가로·세로 흐림을 두 번 해서 모서리를 둥글린 뒤, 가장자리만 다시 선명하게
+ for(let pass=0;pass<2;pass++)for(const step of [1,N]){
+  for(let i=0;i<N*N;i++)b[i]=((a[i-2*step]||0)+(a[i-step]||0)+a[i]+(a[i+step]||0)+(a[i+2*step]||0))/5;
+  [a,b]=[b,a];
+ }
+ for(let i=0;i<N*N;i++){const t=Math.min(1,Math.max(0,(a[i]-.3)/.3));d.set([43,47,54,Math.round(t*t*(3-2*t)*255)],i*4)}
+ x.putImageData(img,0,0);
 }
 
 // 누른 곳에서 선을 만날 때까지 색을 채움
@@ -63,7 +85,7 @@ function setupColoring(root,url,name,id){
    const nearWhite=red>232&&green>232&&blue>232&&Math.max(red,green,blue)-Math.min(red,green,blue)<22;
    pixels.data[i+3]=nearWhite?0:255;
   }
-  fctx.putImageData(pixels,0,0);fctx.drawImage(lines,0,0);
+  fctx.putImageData(pixels,0,0);fctx.drawImage(lines,0,0,COLOR_SIZE,COLOR_SIZE);
   // 자동 크롭하지 않습니다. TV 화면의 기존 포켓몬 크기/배치를 그대로 유지합니다.
   return full;
  };
@@ -120,8 +142,7 @@ function setupColoring(root,url,name,id){
     insideMask[i]=a>12&&!nearPaper?1:0;
    }
    mask=lineMask(data.data,COLOR_SIZE,COLOR_SIZE);
-   for(let i=0;i<mask.length;i++){data.data.set([43,47,54,mask[i]*255],i*4)}
-   lx.putImageData(data,0,0);msg.remove();queueTvFrame();
+   drawSmoothLines(lines,mask);msg.remove();queueTvFrame();
   }catch(e){console.error(e);msg.textContent='밑그림을 만들지 못했어요.'}};
  img.onerror=()=>msg.textContent='그림을 불러오지 못했어요.';
  img.src=url;
@@ -143,7 +164,7 @@ function setupColoring(root,url,name,id){
  const saveBtn=root.querySelector('[data-act=save]');let timer;
  const say=text=>{saveBtn.textContent=text;clearTimeout(timer);timer=setTimeout(()=>saveBtn.textContent='그림 파일로 내보내기',1800)};
  saveBtn.onclick=async()=>{if(!mask)return;
-  const out=document.createElement('canvas');out.width=out.height=COLOR_SIZE;const o=out.getContext('2d');o.drawImage(paint,0,0);o.drawImage(lines,0,0);
+  const out=document.createElement('canvas');out.width=out.height=COLOR_SIZE;const o=out.getContext('2d');o.drawImage(paint,0,0);o.drawImage(lines,0,0,COLOR_SIZE,COLOR_SIZE);
   o.fillStyle='#191f28';o.font='700 28px system-ui,sans-serif';o.fillText(name,20,40);
   const blob=await new Promise(done=>out.toBlob(done,'image/png'));if(!blob)return say('내보내기 실패');
   const fileName=`${name.replace(/[\\/:*?"<>|]/g,' ')}_색칠.png`;

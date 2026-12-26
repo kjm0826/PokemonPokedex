@@ -271,3 +271,37 @@ body.tv-mirror .color-send-btn{display:none}
 .recent-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
 .recent-head b{font-size:13px;font-weight:600;color:var(--g600)}
 .recent-head button{border:0;background:none;padding:0;font-size:12px;color:var(--g500)}
+
+/* 제목은 한 줄로, 가로모드 왼쪽 칸은 스크롤 없이 */
+.hero{container-type:inline-size}
+.hero h1{font-size:min(26px,7.6cqw);white-space:nowrap}
+#initialChips{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+#initialChips .type-chip{min-width:0;padding-left:0;padding-right:0}
+@media (orientation:landscape) and (min-width:560px){
+  main{grid-template-columns:clamp(280px,38%,440px) minmax(0,1fr)}
+  .hero{padding:16px}
+  .hero h1{font-size:min(26px,7.6cqw)}
+  .hero .sub{display:none}
+  .searchbox{height:44px;margin-top:10px}
+  .hero .status{margin-top:4px}
+  .type-filter{margin-top:8px}
+  .hero .type-filter>b,.recent-head{margin-bottom:6px}
+  .hero .type-chips{gap:5px}
+  .hero .type-chip{padding:6px 9px;font-size:12px;border-radius:8px}
+  .hero #initialChips .type-chip{padding-left:0;padding-right:0}
+  .recent-box{margin-top:10px;padding-top:8px}
+}
+/* 휴대폰 가로처럼 낮은 화면 */
+@media (orientation:landscape) and (max-height:500px){
+  .hero{padding:10px}
+  .hero .status{display:none}
+  .searchbox{height:36px;margin-top:6px}
+  .type-filter{margin-top:6px}
+  .hero .type-filter>b{display:none}
+  .hero .type-chips{gap:3px}
+  .hero .type-chip{padding:5px 7px;font-size:11.5px}
+  #initialChips{grid-template-columns:repeat(14,minmax(0,1fr))}
+  .recent-box{margin-top:6px;padding-top:5px}
+  .recent-head{margin-bottom:3px}
+  .recent-head b,.recent-head button{font-size:11px}
+}
