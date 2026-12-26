@@ -148,32 +148,32 @@ function setupColoring(root,url,name,id){
  };
  const ctx=paint.getContext('2d',{willReadFrequently:true});
  let color=PALETTE[0][1],tool='fill',mask=null,active=null,history=[];
- // 그림을 길게 터치하면 TV로 전송 (짧은 터치는 기존 색칠 기능)
+ // 0.4초간 꾹 누른 뒤 위로 밀어 올리면 TV 전송
  const board=root.querySelector('.color-board');let sendGesture=null;
+ const clearSendGesture=()=>{if(sendGesture?.timer)clearTimeout(sendGesture.timer);sendGesture=null};
  board.addEventListener('pointerdown',e=>{
   if(e.pointerType==='mouse'&&e.button!==0)return;
-  if(sendGesture)return;
-  const g={id:e.pointerId,x:e.clientX,y:e.clientY,timer:null,sent:false};
+  clearSendGesture();
+  const g={id:e.pointerId,x:e.clientX,y:e.clientY,started:Date.now(),armed:false,sent:false,timer:null};
   sendGesture=g;
-  try{paint.setPointerCapture(e.pointerId)}catch{}
-  g.timer=setTimeout(()=>{
-   if(sendGesture!==g)return;
-   g.sent=true;active=null;animateSend();
-  },650);
+  g.timer=setTimeout(()=>{if(sendGesture===g)g.armed=true},400);
  },true);
- const cancelSendGesture=e=>{
+ const finishSendGesture=e=>{
   if(!sendGesture||sendGesture.id!==e.pointerId)return;
-  clearTimeout(sendGesture.timer);sendGesture=null;
+  clearSendGesture();
  };
  board.addEventListener('pointermove',e=>{
-  if(!sendGesture||sendGesture.id!==e.pointerId)return;
-  if(Math.hypot(e.clientX-sendGesture.x,e.clientY-sendGesture.y)>18)cancelSendGesture(e);
- },true);
- board.addEventListener('pointerup',e=>{
-  if(!sendGesture||sendGesture.id!==e.pointerId)return;
-  clearTimeout(sendGesture.timer);sendGesture=null;
- },true);
- board.addEventListener('pointercancel',e=>cancelSendGesture(e),true);
+  const g=sendGesture;if(!g||g.id!==e.pointerId||g.sent)return;
+  const dx=e.clientX-g.x,dy=g.y-e.clientY,dist=Math.hypot(dx,dy);
+  if(!g.armed&&dist>18){clearSendGesture();return}
+  if(g.armed&&dy>=58&&dy>Math.abs(dx)*1.15){
+   g.sent=true;clearTimeout(g.timer);active=null;
+   e.preventDefault();e.stopImmediatePropagation();
+   animateSend();clearSendGesture();
+  }
+ },{capture:true,passive:false});
+ window.addEventListener('pointerup',finishSendGesture,true);
+ window.addEventListener('pointercancel',finishSendGesture,true);
  const snapshot=()=>{history.push(ctx.getImageData(0,0,COLOR_SIZE,COLOR_SIZE));if(history.length>12)history.shift()};
  const white=()=>{ctx.fillStyle='#fff';ctx.fillRect(0,0,COLOR_SIZE,COLOR_SIZE)};
  white();
@@ -196,7 +196,7 @@ function setupColoring(root,url,name,id){
   if(tool==='fill'){const x=Math.floor(p.x),y=Math.floor(p.y);if(x<0||y<0||x>=COLOR_SIZE||y>=COLOR_SIZE||mask[y*COLOR_SIZE+x])return;
    snapshot();const img=ctx.getImageData(0,0,COLOR_SIZE,COLOR_SIZE),n=parseInt(color.slice(1),16);floodFill(img.data,mask,COLOR_SIZE,COLOR_SIZE,x,y,[n>>16,(n>>8)&255,n&255]);ctx.putImageData(img,0,0);queueTvFrame();return}
   snapshot();active={id:e.pointerId,last:p};stroke(p,p);paint.setPointerCapture(e.pointerId)};
- paint.onpointermove=e=>{if(!active||e.pointerId!==active.id)return;const p=point(e);stroke(active.last,p);active.last=p;queueTvFrame()};
+ paint.onpointermove=e=>{if(sendGesture?.id===e.pointerId&&sendGesture.armed)return;if(!active||e.pointerId!==active.id)return;const p=point(e);stroke(active.last,p);active.last=p;queueTvFrame()};
  paint.onpointerup=paint.onpointercancel=paint.onlostpointercapture=e=>{if(active&&e.pointerId===active.id){active=null;queueTvFrame()}};
  const choose=(selector,target)=>root.querySelectorAll(selector).forEach(b=>b.classList.toggle('active',b===target));
  root.querySelectorAll('.swatch').forEach(b=>b.onclick=()=>{color=b.dataset.color;choose('.swatch',b);if(tool==='erase')root.querySelector('[data-tool=fill]').click()});
