@@ -52,32 +52,79 @@ function setupColoring(root,url,name,id){
  <div class="color-tools"><button type="button" data-tool="fill" class="active">칸 채우기</button><button type="button" data-tool="brush">붓</button><button type="button" data-tool="erase">지우개</button><button type="button" data-act="undo">되돌리기</button><button type="button" data-act="clear">전체 지우기</button><button type="button" data-act="save">저장하기</button><button type="button" data-act="tv">TV로 그림 보내기</button></div></div>`;
  const paint=root.querySelector('.color-paint'),lines=root.querySelector('.color-lines'),msg=root.querySelector('.color-msg');
  const tvBtn=root.querySelector('[data-act=tv]');
- const tvState=window.__pokemonTvState||(window.__pokemonTvState={peer:null,conn:null});\n if(tvState.conn&&tvState.conn.open)tvBtn.textContent='TV 연결 끊기';
+ const tvState=window.__pokemonTvState||(window.__pokemonTvState={peer:null,conn:null,render:null});
+ if(tvState.conn&&tvState.conn.open)tvBtn.textContent='TV 연결됨';
  const sendTvFrame=()=>{
   if(!tvState.conn||!tvState.conn.open)return;
   const frame=document.createElement('canvas');frame.width=frame.height=COLOR_SIZE;
-  const fctx=frame.getContext('2d');fctx.fillStyle='#fff';fctx.fillRect(0,0,COLOR_SIZE,COLOR_SIZE);
-  fctx.drawImage(paint,0,0);fctx.drawImage(lines,0,0);
-  try{tvState.conn.send({type:'pokemon-frame',id:String(id),image:frame.toDataURL('image/jpeg',.78),name})}
+  const fctx=frame.getContext('2d',{willReadFrequently:true});
+  const pixels=ctx.getImageData(0,0,COLOR_SIZE,COLOR_SIZE);
+  // 칠하지 않은 흰 바탕은 투명하게 바꾸고, 색칠한 부분과 밑그림 선만 보냅니다.
+  for(let i=0;i<pixels.data.length;i+=4){
+   if(pixels.data[i]>248&&pixels.data[i+1]>248&&pixels.data[i+2]>248)pixels.data[i+3]=0;
+   else pixels.data[i+3]=255;
+  }
+  fctx.putImageData(pixels,0,0);fctx.drawImage(lines,0,0);
+  try{tvState.conn.send({type:'pokemon-frame',id:String(id),image:frame.toDataURL('image/png'),name})}
   catch(e){console.warn('TV 전송 실패',e)}
  };
  tvState.render=sendTvFrame;
  let tvTimer=null;
  const queueTvFrame=()=>{clearTimeout(tvTimer);tvTimer=setTimeout(()=>{if(tvState.render)tvState.render()},450)};
- const sayTv=t=>{tvBtn.textContent=t;setTimeout(()=>{if(tvState.conn&&tvState.conn.open)tvBtn.textContent='TV 연결 끊기';else if(tvBtn.textContent===t)tvBtn.textContent='TV로 그림 보내기'},2200)};
- tvBtn.onclick=()=>{
-  if(tvState.conn&&tvState.conn.open){tvState.conn.close();tvState.conn=null;tvBtn.textContent='TV로 그림 보내기';sayTv('TV 연결을 끊었어요');return}
-  const target=prompt('TV 화면에 표시된 연결 코드를 입력하세요.');if(!target)return;
-  if(!window.Peer){alert('연결 모듈을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.');return}
-  tvBtn.disabled=true;tvBtn.textContent='연결 중...';
+ const stopScanner=(overlay,stream,raf)=>{
+  if(raf)cancelAnimationFrame(raf);
+  if(stream)stream.getTracks().forEach(t=>t.stop());
+  if(overlay)overlay.remove();
+ };
+ const connectToTv=target=>{
+  if(!window.Peer){alert('연결 모듈을 불러오지 못했어요.');return}
+  tvBtn.disabled=true;tvBtn.textContent='TV 연결 중...';
   const peer=new Peer();tvState.peer=peer;
   peer.on('open',()=>{
-   const conn=peer.connect(target.trim(),{reliable:true});tvState.conn=conn;
-   conn.on('open',()=>{tvBtn.disabled=false;sayTv('TV 연결 완료');if(tvState.render)tvState.render()});
-   conn.on('error',()=>{tvBtn.disabled=false;tvBtn.textContent='TV로 그림 보내기';alert('TV 연결에 실패했어요. 연결 코드를 확인해 주세요.')});
-   conn.on('close',()=>{tvBtn.disabled=false;tvState.conn=null;tvBtn.textContent='TV로 그림 보내기'});
+   const conn=peer.connect(String(target).trim(),{reliable:true});tvState.conn=conn;
+   conn.on('open',()=>{tvBtn.disabled=false;tvBtn.textContent='TV 연결됨';if(tvState.render)tvState.render()});
+   conn.on('error',()=>{tvBtn.disabled=false;tvBtn.textContent='TV QR 연결';alert('TV 연결에 실패했어요. TV 화면의 QR을 다시 스캔해 주세요.')});
+   conn.on('close',()=>{tvBtn.disabled=false;tvState.conn=null;tvBtn.textContent='TV QR 연결'});
   });
-  peer.on('error',e=>{tvBtn.disabled=false;tvBtn.textContent='TV로 그림 보내기';alert('연결 오류: '+e.type)});
+  peer.on('error',e=>{tvBtn.disabled=false;tvBtn.textContent='TV QR 연결';alert('연결 오류: '+e.type)});
+ };
+ const openQrScanner=async()=>{
+  const overlay=document.createElement('div');
+  overlay.style.cssText='position:fixed;inset:0;z-index:99999;background:#111e;display:flex;align-items:center;justify-content:center;padding:18px';
+  overlay.innerHTML='<div style="width:min(100%,440px);background:#fff;border-radius:22px;padding:18px;color:#222;text-align:center"><b style="font-size:20px">TV 연결 QR 스캔</b><p style="font-size:14px;color:#667085">TV 화면의 QR 코드를 카메라에 비춰주세요.</p><video autoplay playsinline style="width:100%;border-radius:14px;background:#111"></video><p class="scan-status" style="font-size:13px;color:#667085">카메라를 준비하고 있어요...</p><button type="button" class="scan-close" style="border:0;border-radius:12px;padding:12px 22px;background:#eef1f5;font-weight:700">닫기</button></div>';
+  document.body.appendChild(overlay);
+  const video=overlay.querySelector('video'),status=overlay.querySelector('.scan-status');
+  let stream=null,raf=0,closed=false;
+  const close=()=>{closed=true;stopScanner(overlay,stream,raf)};
+  overlay.querySelector('.scan-close').onclick=close;
+  try{
+   if(!navigator.mediaDevices?.getUserMedia)throw new Error('카메라를 사용할 수 없는 브라우저예요.');
+   if(!window.jsQR)throw new Error('QR 스캔 모듈을 불러오지 못했어요. 새로고침해 주세요.');
+   stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});
+   if(closed){stream.getTracks().forEach(t=>t.stop());return}
+   video.srcObject=stream;await video.play();
+   const canvas=document.createElement('canvas'),scanCtx=canvas.getContext('2d',{willReadFrequently:true});
+   const scan=()=>{
+    if(closed)return;
+    if(video.readyState===video.HAVE_ENOUGH_DATA){
+     canvas.width=video.videoWidth;canvas.height=video.videoHeight;
+     scanCtx.drawImage(video,0,0,canvas.width,canvas.height);
+     const frame=scanCtx.getImageData(0,0,canvas.width,canvas.height);
+     const result=window.jsQR(frame.data,frame.width,frame.height,{inversionAttempts:'attemptBoth'});
+     if(result&&result.data){
+      const target=result.data.trim();
+      if(/^johto-[a-z0-9]+$/i.test(target)){close();connectToTv(target);return}
+      status.textContent='올바른 TV 연결 QR이 아니에요.';
+     }
+    }
+    raf=requestAnimationFrame(scan);
+   };
+   status.textContent='QR 코드를 화면 안에 맞춰주세요.';scan();
+  }catch(e){status.textContent=e.message||'카메라를 시작하지 못했어요.';if(stream)stream.getTracks().forEach(t=>t.stop())}
+ };
+ tvBtn.onclick=()=>{
+  if(tvState.conn&&tvState.conn.open){tvState.conn.close();tvState.conn=null;tvBtn.textContent='TV QR 연결';return}
+  openQrScanner();
  };
  const ctx=paint.getContext('2d',{willReadFrequently:true});
  let color=PALETTE[0][1],tool='fill',mask=null,active=null,history=[];
