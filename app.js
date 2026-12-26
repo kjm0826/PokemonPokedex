@@ -14,6 +14,10 @@ function setupWorldTabs(){
  function openWorldColoring(item,world){
   const dlg=$("#detailDialog"),box=$("#detailContent");
   const id=world+"-"+item.name.replace(/[^a-zA-Z0-9가-힣]/g,"-");
+  if(!item.image){
+   box.innerHTML=`<div class="detail world-color-detail"><div class="detail-info"><div class="detail-art world-art-pending"><span>🚌</span></div><div class="detail-num">${catalogs[world].tag} · ${item.group}</div><h2>${item.name}</h2><div class="detail-genus">캐릭터는 목록에 추가됐어요. 공식 색칠 도안 이미지를 준비하고 있어요.</div></div><div class="world-art-notice">이미지 준비가 끝나면 색칠하기와 TV 전송을 사용할 수 있어요.</div></div>`;
+   dlg.showModal();return;
+  }
   box.innerHTML=`<div class="detail world-color-detail"><div class="detail-info"><div class="detail-art"><img src="${item.image}" alt="${item.name}"></div><div class="detail-num">${catalogs[world].tag} · ${item.group}</div><h2>${item.name}</h2><div class="detail-genus">공식 캐릭터 이미지로 만든 색칠 도안</div></div><div class="practice"><section class="coloring" id="worldColoring"></section></div></div>`;
   dlg.showModal();
   setupColoring($("#worldColoring"),item.image,item.name,id);
@@ -27,7 +31,7 @@ function setupWorldTabs(){
   let items=d.items.filter(x=>(activeGroup==="전체"||x.group===activeGroup)&&(!query||x.name.toLocaleLowerCase("ko").includes(query)||x.group.toLocaleLowerCase("ko").includes(query)));
   if(activeMode==="recent")items.sort((a,b)=>{const ai=recent.indexOf(a.name),bi=recent.indexOf(b.name);return (ai<0?999:ai)-(bi<0?999:bi)||a.name.localeCompare(b.name,"ko")});
   else items.sort((a,b)=>a.name.localeCompare(b.name,"ko"));
-  grid.innerHTML=items.length?items.map((item,i)=>`<button type="button" class="world-character-card" data-character="${item.name}"><span class="world-character-number">${String(i+1).padStart(2,"0")} · ${item.group}</span><img class="world-character-thumb" src="${item.image}" alt="${item.name}" loading="lazy" referrerpolicy="no-referrer"><b>${item.name}</b><small>눌러서 색칠하기</small></button>`).join(""):'<div class="world-menu-empty">검색 결과가 없어요.</div>';
+  grid.innerHTML=items.length?items.map((item,i)=>`<button type="button" class="world-character-card ${item.image?'':'is-pending'}" data-character="${item.name}"><span class="world-character-number">${String(i+1).padStart(2,"0")} · ${item.group}</span>${item.image?`<img class="world-character-thumb" src="${item.image}" alt="${item.name}" loading="lazy" referrerpolicy="no-referrer">`:'<span class="world-character-thumb world-thumb-pending" aria-hidden="true">🚌</span>'}<b>${item.name}</b><small>${item.image?'눌러서 색칠하기':'도안 준비 중'}</small></button>`).join(""):'<div class="world-menu-empty">검색 결과가 없어요.</div>';
   panel.querySelectorAll(".world-group-filter button").forEach(b=>b.classList.toggle("active",b.dataset.group===activeGroup));
   panel.querySelectorAll(".world-side-menu button").forEach(b=>b.classList.toggle("active",b.dataset.mode===activeMode));
   grid.querySelectorAll(".world-character-card").forEach(card=>card.addEventListener("click",()=>{
