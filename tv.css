@@ -15,3 +15,7 @@
 .qr-code{width:216px;height:216px;margin:18px auto 12px;padding:10px;display:grid;place-items:center;background:#fff;border:1px solid #e4ece5;border-radius:18px;box-shadow:0 8px 24px #526b5518}.qr-code img,.qr-code canvas{display:block!important;width:196px!important;height:196px!important;max-width:100%}.peer-code{font-size:12px;letter-spacing:.08em;color:#91a198;margin:4px}.welcome small{line-height:1.6}.welcome{max-height:94vh;overflow:auto}@media(max-height:560px){.welcome{padding:12px 18px}.welcome h1{font-size:24px;margin:5px 0}.welcome p{margin:5px}.qr-code{width:160px;height:160px;margin:8px auto;padding:7px}.qr-code img,.qr-code canvas{width:146px!important;height:146px!important}.status{margin-top:7px}}
 
 html,body,#root,.scene{width:100vw;height:100vh;height:100dvh;min-height:100dvh;margin:0;overflow:hidden}.scene{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}body{overscroll-behavior:none;touch-action:pan-x pan-y}footer{bottom:max(2.5%,env(safe-area-inset-bottom))}
+
+/* 새 포켓몬이 TV에 도착할 때 통통 튀며 나타남 */
+.pokemon-sprite img.arriving{animation:tvPokemonArrive .72s cubic-bezier(.2,.8,.25,1) both}
+@keyframes tvPokemonArrive{0%{opacity:0;transform:translateY(42px) scale(.35)}65%{opacity:1;transform:translateY(-9px) scale(1.08)}100%{opacity:1;transform:translateY(0) scale(1)}}
