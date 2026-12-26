@@ -49,13 +49,13 @@ function setupWritingPractice(name){
  const area=$('#writingCells'),clearBtn=$('#clearWritingBtn');if(!area)return;area.innerHTML='';const resetters=[];
  [...name].forEach(ch=>{
   const cell=document.createElement('div');cell.className='writing-cell';const canvas=document.createElement('canvas');canvas.className='writing-char';
-  const feedback=document.createElement('small');feedback.className='writing-feedback';feedback.textContent='따라 써 보세요';cell.append(canvas,feedback);area.appendChild(cell);
+  const feedback=document.createElement('small');feedback.className='writing-feedback';feedback.textContent='천천히 따라 써 보세요';cell.append(canvas,feedback);area.appendChild(cell);
   const ctx=canvas.getContext('2d');let drawing=false,last=null,distance=0,done=false,strokeCount=0,startedAt=0;
   function paint(){const r=canvas.getBoundingClientRect(),dpr=devicePixelRatio||1;canvas.width=Math.max(1,Math.round(r.width*dpr));canvas.height=Math.max(1,Math.round(r.height*dpr));ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,r.width,r.height);ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='800 '+Math.min(76,r.height*.68)+'px system-ui,sans-serif';ctx.fillStyle='#e5e9f0';ctx.fillText(ch,r.width/2,r.height/2)}
   function point(e){const r=canvas.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}}
   canvas.onpointerdown=e=>{if(done)return;if(!startedAt)startedAt=Date.now();drawing=true;strokeCount++;last=point(e);canvas.setPointerCapture(e.pointerId)};
   canvas.onpointermove=e=>{if(!drawing||done)return;const p=point(e);distance+=Math.hypot(p.x-last.x,p.y-last.y);ctx.beginPath();ctx.moveTo(last.x,last.y);ctx.lineTo(p.x,p.y);ctx.strokeStyle='#ef5350';ctx.lineWidth=7;ctx.lineCap='round';ctx.lineJoin='round';ctx.stroke();last=p;if(distance>=220&&strokeCount>=3&&Date.now()-startedAt>=2500){done=true;feedback.textContent='✓ 잘했어요!';feedback.classList.add('is-done');canvas.classList.add('is-done')}};
-  const stop=()=>{drawing=false;last=null};canvas.onpointerup=stop;canvas.onpointercancel=stop;canvas.onlostpointercapture=stop;
+  const checkDone=()=>{if(!done&&distance>=220&&strokeCount>=3&&startedAt&&Date.now()-startedAt>=2500){done=true;feedback.textContent='✓ 잘했어요!';feedback.classList.add('is-done');canvas.classList.add('is-done')}};const stop=()=>{drawing=false;last=null;const wait=Math.max(0,2500-(Date.now()-startedAt));if(!done&&startedAt)setTimeout(checkDone,wait)};canvas.onpointerup=stop;canvas.onpointercancel=stop;canvas.onlostpointercapture=stop;
   resetters.push(()=>{distance=0;strokeCount=0;startedAt=0;done=false;feedback.textContent='천천히 따라 써 보세요';feedback.classList.remove('is-done');canvas.classList.remove('is-done');paint()});requestAnimationFrame(paint);
  });clearBtn.onclick=()=>resetters.forEach(fn=>fn());
 }
