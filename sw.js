@@ -1,5 +1,5 @@
-const CACHE="pokemon-pwa-v15";
-const ASSETS=["./","./index.html","./style.css?v=15","./color.js?v=4","./app.js?v=12","./tv.html","./tv.css?v=1","./tv.js?v=1","./johto-bg.svg","./manifest.webmanifest","./icons/pokeball.svg","./icons/icon-192.png","./icons/icon-512.png","./icons/maskable-512.png"];
+const CACHE="pokemon-pwa-v16";
+const ASSETS=["./","./index.html","./style.css?v=16","./color.js?v=5","./app.js?v=12","./tv.html","./tv.css?v=2","./tv.js?v=2","./johto-bg.svg","./manifest.webmanifest","./icons/pokeball.svg","./icons/icon-192.png","./icons/icon-512.png","./icons/maskable-512.png"];
 self.addEventListener("install",e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting())));
 self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener("fetch",e=>{
