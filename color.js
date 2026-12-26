@@ -147,29 +147,47 @@ function setupColoring(root,url,name,id){
  white();
  // 저장해 둔 색칠이 있으면 이어서 칠하기
  try{const saved=localStorage.getItem(storeKey);if(saved){const old=new Image();old.onload=()=>ctx.drawImage(old,0,0);old.src=saved}}catch{}
- const img=new Image();img.crossOrigin='anonymous';
- img.onload=()=>{try{
-   const lx=lines.getContext('2d'),scale=Math.min(560/img.width,560/img.height),w=img.width*scale,h=img.height*scale;
-   lx.drawImage(img,(COLOR_SIZE-w)/2,(COLOR_SIZE-h)/2,w,h);
-   const data=lx.getImageData(0,0,COLOR_SIZE,COLOR_SIZE);
-   insideMask=new Uint8Array(COLOR_SIZE*COLOR_SIZE);
-   for(let i=0;i<insideMask.length;i++){
-    const p=i*4,a=data.data[p+3],r=data.data[p],g=data.data[p+1],b=data.data[p+2];
-    const nearPaper=r>242&&g>242&&b>242;
-    insideMask[i]=a>12&&!nearPaper?1:0;
-   }
-   mask=thinMask(lineMask(data.data,COLOR_SIZE,COLOR_SIZE),COLOR_SIZE,COLOR_SIZE);
-   drawSmoothLines(lines,mask);msg.remove();queueTvFrame();
-  }catch(e){console.error(e);msg.textContent='밑그림을 만들지 못했어요.'}};
- let usedProxy=false;
- img.onerror=()=>{
-  if(!usedProxy&&/^https?:\\/\\//i.test(url)){
-   usedProxy=true;
-   try{const u=new URL(url);img.src="https://images.weserv.nl/?url="+encodeURIComponent(u.host+u.pathname+u.search);return}catch{}
-  }
-  msg.textContent='이미지를 불러오지 못했어요. 잠시 후 다시 선택해 주세요.';
+ // 메뉴 썸네일은 표시돼도 원본 서버가 CORS를 허용하지 않으면
+ // 캔버스 픽셀을 읽을 수 없습니다. 이 경우 onerror가 아니라 getImageData에서
+ // SecurityError가 발생하므로, 픽셀 읽기 실패까지 감지해 프록시 이미지로 재시도합니다.
+ const makeProxyUrl=source=>{
+  try{const u=new URL(source);return "https://images.weserv.nl/?url="+encodeURIComponent(u.host+u.pathname+u.search)}
+  catch{return null}
  };
- img.src=url;
+ const loadOutline=(source,isProxy=false)=>{
+  const img=new Image();
+  img.crossOrigin='anonymous';
+  img.referrerPolicy='no-referrer';
+  img.onload=()=>{
+   try{
+    const lx=lines.getContext('2d');
+    lx.clearRect(0,0,LINE_SIZE,LINE_SIZE);
+    const scale=Math.min(560/img.width,560/img.height),w=img.width*scale,h=img.height*scale;
+    lx.drawImage(img,(COLOR_SIZE-w)/2,(COLOR_SIZE-h)/2,w,h);
+    const data=lx.getImageData(0,0,COLOR_SIZE,COLOR_SIZE);
+    insideMask=new Uint8Array(COLOR_SIZE*COLOR_SIZE);
+    for(let i=0;i<insideMask.length;i++){
+     const p=i*4,a=data.data[p+3],r=data.data[p],g=data.data[p+1],b=data.data[p+2];
+     const nearPaper=r>242&&g>242&&b>242;
+     insideMask[i]=a>12&&!nearPaper?1:0;
+    }
+    mask=thinMask(lineMask(data.data,COLOR_SIZE,COLOR_SIZE),COLOR_SIZE,COLOR_SIZE);
+    drawSmoothLines(lines,mask);msg.remove();queueTvFrame();
+   }catch(e){
+    console.warn('색칠 밑그림 픽셀 처리 실패',e);
+    const proxyUrl=!isProxy?makeProxyUrl(url):null;
+    if(proxyUrl){loadOutline(proxyUrl,true);return}
+    msg.textContent='색칠 그림을 만들지 못했어요. 다시 선택해 주세요.';
+   }
+  };
+  img.onerror=()=>{
+   const proxyUrl=!isProxy?makeProxyUrl(url):null;
+   if(proxyUrl){loadOutline(proxyUrl,true);return}
+   msg.textContent='이미지를 불러오지 못했어요. 잠시 후 다시 선택해 주세요.';
+  };
+  img.src=source;
+ };
+ loadOutline(url);
  const point=e=>{const r=paint.getBoundingClientRect();return{x:(e.clientX-r.left)*COLOR_SIZE/r.width,y:(e.clientY-r.top)*COLOR_SIZE/r.height}};
  const stroke=(a,b)=>{ctx.strokeStyle=tool==='erase'?'#ffffff':color;ctx.lineWidth=tool==='erase'?44:28;ctx.lineCap=ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x+.1,b.y);ctx.stroke()};
  const clipPaintToPokemon=()=>{if(!insideMask)return;const im=ctx.getImageData(0,0,COLOR_SIZE,COLOR_SIZE),d=im.data;for(let i=0;i<insideMask.length;i++)if(!insideMask[i]){const p=i*4;d[p]=d[p+1]=d[p+2]=255;d[p+3]=255}ctx.putImageData(im,0,0)};
