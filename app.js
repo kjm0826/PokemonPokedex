@@ -56,16 +56,9 @@ function markChips(){
  document.querySelectorAll("#typeChips button").forEach(x=>x.classList.toggle("active",x.dataset.type===selectedType));
  document.querySelectorAll("#initialChips button").forEach(x=>x.classList.toggle("active",x.textContent===selectedInitial));
 }
-function clearFilters(){selectedType="";selectedInitial="";markChips()}
 function setupInitials(){
  [...new Set(INITIALS)].forEach(ch=>{const btn=document.createElement("button");btn.type="button";btn.className="type-chip";btn.textContent=ch;
   btn.onclick=()=>{selectedInitial=selectedInitial===ch?"":ch;if(selectedInitial)$("#sortSelect").value="name";markChips();search()};$("#initialChips").appendChild(btn)});
- document.querySelectorAll(".filter-tabs button").forEach(tab=>tab.onclick=()=>{
-  document.querySelectorAll(".filter-tabs button").forEach(x=>x.classList.toggle("active",x===tab));
-  $("#initialChips").classList.toggle("hidden",tab.dataset.filter!=="initial");
-  $("#typeChips").classList.toggle("hidden",tab.dataset.filter!=="type");
-  clearFilters();search();
- });
 }
 function search(){
  const q=input.value.trim().toLocaleLowerCase("ko");
@@ -73,7 +66,7 @@ function search(){
  filtered=all.filter(p=>(!q||p.name.toLocaleLowerCase("ko").includes(q)||p.english.includes(q)||String(p.id)===q)&&(!selectedType||(typePokemonIds[selectedType]||[]).includes(p.id))&&(!selectedInitial||initialOf(p.name)===selectedInitial));
  if($("#sortSelect").value==="name")filtered.sort((a,b)=>a.name.localeCompare(b.name,"ko"));
  else filtered.sort((a,b)=>a.id-b.id);
- $("#resultTitle").textContent=(q?`"${input.value}" 검색 결과`:selectedInitial?`${selectedInitial}으로 시작하는 포켓몬`:`${typeKo[selectedType]} 타입 포켓몬`);render();
+ $("#resultTitle").textContent=(q?`"${input.value}" 검색 결과`:[selectedType&&`${typeKo[selectedType]} 타입`,selectedInitial&&`${selectedInitial} 시작`].filter(Boolean).join(" · ")+" 포켓몬");render();
 }
 // 글씨 검사: 글자 모양과 쓴 획을 120x120 격자에서 비교
 // strokes: 칸 중심이 (0,0), 칸 한 변이 1인 좌표의 획 목록

@@ -265,10 +265,7 @@ body.tv-mirror .color-send-btn{display:none}
 .color-parent-tools[open] summary::after{content:'⌃'}
 .color-parent-tools [data-act=save]{display:block;width:calc(100% - 12px);margin:0 6px 6px;padding:10px;border:0;border-radius:9px;background:var(--g100);color:var(--g600);font-size:12px;font-weight:700}
 
-/* ㄱㄴㄷ·타입 전환과 최근 검색 */
-.filter-tabs{display:flex;gap:14px;margin-bottom:10px}
-.filter-tabs button{border:0;background:none;padding:2px 0;font-size:13px;font-weight:600;color:var(--g500);border-bottom:2px solid transparent}
-.filter-tabs button.active{color:var(--g900);border-bottom-color:var(--blue)}
+/* ㄱㄴㄷ 칩과 최근 작업 포켓몬 */
 #initialChips .type-chip{min-width:38px}
 .recent-box{margin-top:18px;padding-top:14px;border-top:1px solid var(--g100)}
 .recent-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
