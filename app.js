@@ -10,17 +10,34 @@ function setupWorldTabs(){
  const mainSections=[document.querySelector(".hero"),document.querySelector(".toolbar"),document.querySelector("#results"),document.querySelector("#sentinel")];
  const panel=$("#worldTestPanel");
  const content={
-  tayo:{title:"꼬마버스 타요",tag:"TAYO WORLD",desc:"타요와 친구들을 이곳에서 만날 수 있도록 준비하고 있어요.",items:["타요","로기","라니","가니"]},
-  dino:{title:"고고 다이노",tag:"GO GO DINO",desc:"공룡 구조대 캐릭터 도안을 연결할 예정이에요.",items:["렉스","토모","핑","비키"]}
+  tayo:{title:"꼬마버스 타요",tag:"TAYO WORLD",desc:"캐릭터 이미지를 불러오면 포켓몬과 같은 방식으로 데생을 만들고 색칠할 수 있어요.",items:["타요","로기","라니","가니"]},
+  dino:{title:"고고 다이노",tag:"GO GO DINO",desc:"공식 캐릭터 이미지를 불러와 외곽선 밑그림으로 변환해 보세요.",items:["렉스","토모","핑","비키"]}
  };
+ function openWorldColoring(file,name,world){
+  const dlg=$("#detailDialog"),box=$("#detailContent");
+  const id=world+"-"+name.replace(/[^a-zA-Z0-9가-힣]/g,"-");
+  const reader=new FileReader();
+  reader.onload=()=>{
+   box.innerHTML=`<div class="detail world-color-detail"><div class="detail-info"><div class="detail-num">${world==="tayo"?"TAYO WORLD":"GO GO DINO"} · TEST</div><h2>${name}</h2><div class="detail-genus">이미지에서 데생을 추출했어요. 색칠해 보세요!</div></div><div class="practice"><section class="coloring" id="worldColoring"></section></div></div>`;
+   dlg.showModal();
+   setupColoring($("#worldColoring"),reader.result,name,id);
+  };
+  reader.onerror=()=>alert("이미지를 읽지 못했어요. 다른 이미지로 다시 시도해 주세요.");
+  reader.readAsDataURL(file);
+ }
  function select(world){
-  activeWorld=world;
   tabs.forEach(t=>{const on=t.dataset.world===world;t.classList.toggle("active",on);t.setAttribute("aria-selected",String(on))});
   mainSections.forEach(el=>el.classList.toggle("hidden",world!=="pokemon"));
   panel.classList.toggle("hidden",world==="pokemon");
   if(world!=="pokemon"){
    const d=content[world];
-   panel.innerHTML=`<div class="world-test-eyebrow">${d.tag} · TEST</div><h1>${d.title}</h1><p>${d.desc}</p><div class="world-character-grid">${d.items.map((name,i)=>`<div class="world-character-card"><span class="world-character-number">0${i+1}</span><b>${name}</b><small>색칠 도안 준비 중</small></div>`).join("")}</div><div class="world-test-note"><b>테스트 버전</b><span>상단 탭 전환 화면을 먼저 적용했어요. 현재 색칠하기와 TV 전송은 포켓몬에서 정상 이용할 수 있고, 타요·고고 다이노 도안은 다음 단계에서 연결합니다.</span></div>`;
+   panel.innerHTML=`<div class="world-test-eyebrow">${d.tag} · OUTLINE TEST</div><h1>${d.title}</h1><p>${d.desc}</p><div class="world-character-grid">${d.items.map((name,i)=>`<div class="world-character-card"><span class="world-character-number">0${i+1}</span><b>${name}</b><small>이미지를 선택해 데생 만들기</small><label class="world-image-pick">이미지 불러오기<input type="file" accept="image/*" data-character="${name}" hidden></label></div>`).join("")}</div><div class="world-test-note"><b>데생 변환 테스트</b><span>캐릭터 카드에서 이미지 파일을 선택하면 컬러·명암을 분석해 외곽선 밑그림으로 바꿉니다. 변환 후 기존 색칠 도구와 TV 전송을 그대로 사용할 수 있어요. 선이 복잡한 사진은 결과가 매끄럽지 않을 수 있습니다.</span></div>`;
+   panel.querySelectorAll('input[type="file"]').forEach(input=>input.addEventListener("change",e=>{
+    const file=e.target.files?.[0];if(!file)return;
+    if(!file.type.startsWith("image/")){alert("이미지 파일만 선택할 수 있어요.");return}
+    openWorldColoring(file,input.dataset.character,world);
+    e.target.value="";
+   }));
   }
   document.querySelector(".brand b").textContent=world==="pokemon"?"포켓몬 도감":content[world].title;
   document.querySelector(".brand small").textContent=world==="pokemon"?"Pokémon Search":content[world].tag;
