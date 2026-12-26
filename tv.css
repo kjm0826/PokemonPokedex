@@ -80,10 +80,10 @@ html,body,#root,.scene{width:100vw;height:100vh;height:100dvh;min-height:100dvh;
 .pokemon-sprite img.arriving{animation:tvPokemonArrive .72s cubic-bezier(.2,.8,.25,1) both}
 @media(max-aspect-ratio:1/1){.pokemon-sprite{width:clamp(48px,15vw,88px);height:clamp(58px,13vh,100px)}.sprite-name{font-size:9px;line-height:13px}}
 
-/* 배경 음악 버튼과 작은 플레이어 */
+/* 배경 음악 버튼과 곡 이름 */
 .music-bar{position:absolute;z-index:5;top:max(12px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));display:flex;gap:6px}
 .music-bar button{border:0;border-radius:999px;padding:8px 13px;background:#ffffffe6;color:#3e6651;font:800 13px inherit;font-family:inherit;box-shadow:0 4px 14px #526b5530;cursor:pointer}
 .music-bar button[aria-pressed="true"]{background:#467c5b;color:#fff}
-.music-player{position:absolute;z-index:5;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:flex-end;gap:4px}
-.music-player iframe{display:block;width:240px;height:200px;border:0;border-radius:14px;box-shadow:0 8px 24px #526b5540}
-.music-player a{font-size:11px;color:#3e6651;background:#ffffffd9;border-radius:999px;padding:3px 8px}
+.music-note{position:absolute;z-index:5;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));max-width:40vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;color:#3e6651;background:#ffffffd9;border-radius:999px;padding:4px 10px}
+.music-note:empty{display:none}
+.music-bar{flex-wrap:wrap;max-width:calc(100% - 24px)}
