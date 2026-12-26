@@ -20,6 +20,7 @@
   ],{duration:duration,easing:'ease-in-out',fill:'forwards'});
   motion.onfinish=()=>{
    if(!sprite.isConnected)return;
+   motion.cancel();
    sprite.style.left=x+'px';sprite.style.top=y+'px';sprite.style.transform='none';
    wander(sprite);
   };
