@@ -52,17 +52,28 @@ function setupColoring(root,url,name,id){
  <div class="color-tools"><button type="button" data-tool="fill" class="active">칸 채우기</button><button type="button" data-tool="brush">붓</button><button type="button" data-tool="erase">지우개</button><button type="button" data-act="undo">되돌리기</button><button type="button" data-act="clear">전체 지우기</button><button type="button" data-act="save">저장하기</button></div></div>`;
  const paint=root.querySelector('.color-paint'),lines=root.querySelector('.color-lines'),msg=root.querySelector('.color-msg');
  const tvState=window.__pokemonTvState||(window.__pokemonTvState={peer:null,conn:null});
- const sendTvFrame=()=>{
-  if(!tvState.conn||!tvState.conn.open)return false;
-  const frame=document.createElement('canvas');frame.width=frame.height=COLOR_SIZE;
-  const fctx=frame.getContext('2d',{willReadFrequently:true});
+ const composeTvImage=()=>{
+  const full=document.createElement('canvas');full.width=full.height=COLOR_SIZE;
+  const fctx=full.getContext('2d',{willReadFrequently:true});
   const pixels=ctx.getImageData(0,0,COLOR_SIZE,COLOR_SIZE);
-  // 칠하지 않은 흰 바탕은 투명하게 바꾸고, 색칠한 부분과 밑그림 선만 보냅니다.
+  // 색칠판의 흰 바탕은 제거하고 색칠된 영역만 투명 배경 위에 합성합니다.
   for(let i=0;i<pixels.data.length;i+=4){
    if(pixels.data[i]>248&&pixels.data[i+1]>248&&pixels.data[i+2]>248)pixels.data[i+3]=0;
    else pixels.data[i+3]=255;
   }
   fctx.putImageData(pixels,0,0);fctx.drawImage(lines,0,0);
+  const data=fctx.getImageData(0,0,COLOR_SIZE,COLOR_SIZE).data;
+  let minX=COLOR_SIZE,minY=COLOR_SIZE,maxX=-1,maxY=-1;
+  for(let y=0;y<COLOR_SIZE;y++)for(let x=0;x<COLOR_SIZE;x++)if(data[(y*COLOR_SIZE+x)*4+3]>12){minX=Math.min(minX,x);minY=Math.min(minY,y);maxX=Math.max(maxX,x);maxY=Math.max(maxY,y)}
+  if(maxX<0)return full;
+  const pad=18;minX=Math.max(0,minX-pad);minY=Math.max(0,minY-pad);maxX=Math.min(COLOR_SIZE-1,maxX+pad);maxY=Math.min(COLOR_SIZE-1,maxY+pad);
+  const cropped=document.createElement('canvas');cropped.width=maxX-minX+1;cropped.height=maxY-minY+1;
+  cropped.getContext('2d').drawImage(full,minX,minY,cropped.width,cropped.height,0,0,cropped.width,cropped.height);
+  return cropped;
+ };
+ const sendTvFrame=()=>{
+  if(!tvState.conn||!tvState.conn.open)return false;
+  const frame=composeTvImage();
   try{tvState.conn.send({type:'pokemon-frame',id:String(id),image:frame.toDataURL('image/png'),name})}
   catch(e){console.warn('TV 전송 실패',e);return false}
   return true;
@@ -76,11 +87,10 @@ function setupColoring(root,url,name,id){
  const animateSend=()=>{
   if(!tvState.conn||!tvState.conn.open){showTvToast('먼저 TV QR을 연결해 주세요');return}
   if(!sendTvFrame()){showTvToast('전송에 실패했어요. TV를 다시 연결해 주세요');return}
-  const rect=paint.getBoundingClientRect(),ghost=document.createElement('canvas');
-  ghost.width=COLOR_SIZE;ghost.height=COLOR_SIZE;ghost.className='pokemon-send-flight';
+  const rect=paint.getBoundingClientRect(),ghost=composeTvImage();
+  ghost.className='pokemon-send-flight';
   ghost.style.left=rect.left+'px';ghost.style.top=rect.top+'px';
   ghost.style.width=rect.width+'px';ghost.style.height=rect.height+'px';
-  const g=ghost.getContext('2d');g.drawImage(paint,0,0);g.drawImage(lines,0,0);
   document.body.appendChild(ghost);
   requestAnimationFrame(()=>ghost.classList.add('is-flying'));
   ghost.addEventListener('animationend',()=>ghost.remove(),{once:true});
@@ -98,8 +108,8 @@ function setupColoring(root,url,name,id){
   if(e.pointerType==='mouse'&&e.button!==0)return;
   clearSendGesture();const g={id:e.pointerId,x:e.clientX,y:e.clientY,armed:false,sent:false,timer:null,copy:null};sendGesture=g;
   g.timer=setTimeout(()=>{if(sendGesture!==g)return;g.armed=true;active=null;board.classList.add('is-holding');
-   const copy=document.createElement('canvas');copy.className='pokemon-hold-copy';copy.width=COLOR_SIZE;copy.height=COLOR_SIZE;
-   const c=copy.getContext('2d');c.drawImage(paint,0,0);c.drawImage(lines,0,0);board.appendChild(copy);g.copy=copy;
+   const copy=composeTvImage();copy.className='pokemon-hold-copy';
+   board.appendChild(copy);g.copy=copy;
   },420);
  },true);
  const onGestureMove=e=>{
