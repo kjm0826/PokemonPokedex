@@ -474,3 +474,16 @@ body.tv-mirror .color-send-btn{display:none}
  .world-layout .world-character-card b{font-size:12px}
  .world-layout .world-character-card small{font-size:9px}
 }
+
+
+/* 세계관 캐릭터 분류 필터 */
+.world-result-count{margin:9px 2px 0;color:var(--g500);font-size:12px;font-weight:700}
+.world-group-filter{display:flex;gap:7px;overflow-x:auto;padding:2px 1px 9px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.world-group-filter::-webkit-scrollbar{display:none}
+.world-group-filter button{flex:none;border:0;border-radius:999px;padding:8px 12px;background:#fff;color:var(--g600);font-size:12px;font-weight:750;box-shadow:0 1px 3px #182b450d}
+.world-group-filter button.active{background:#246fe5;color:#fff}
+.world-layout .world-character-grid{align-content:start}
+.world-layout .world-character-card{overflow:hidden}
+.world-layout .world-character-thumb{object-fit:contain}
+.world-test-note{margin-top:18px}
+@media(min-width:560px){.world-group-filter button{font-size:13px;padding:9px 14px}}
