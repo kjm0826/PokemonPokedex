@@ -42,8 +42,6 @@ window.WORLD_CHARACTERS = {
       { name: "티치", group: "자동차 친구들" },
       { name: "나나", group: "자동차 친구들" },
       { name: "메트", group: "자동차 친구들" },
-      { name: "빌리", group: "중장비 친구들" },
-      { name: "포코", group: "중장비 친구들" },
       { name: "빅", group: "자동차 친구들" },
       { name: "스카이", group: "자동차 친구들" },
       { name: "카고", group: "자동차 친구들" },
