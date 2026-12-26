@@ -364,3 +364,22 @@ body.tv-mirror .color-send-btn{display:none}
   .color-panel .color-send-btn span{font-size:17px}
   .color-panel .color-send-btn small{font-size:13px}
 }
+
+
+/* 세계관 전환 상단 탭 - 테스트 버전 */
+.world-tabs{position:sticky;top:var(--h,58px);z-index:30;display:flex;gap:7px;padding:9px 16px;background:#f2f4f6ee;backdrop-filter:blur(14px);border-bottom:1px solid #e8ebef}
+.world-tab{flex:1;min-width:0;border:1px solid #e3e7ed;border-radius:12px;padding:10px 8px;background:#fff;color:#687386;font-size:13px;font-weight:750;white-space:nowrap;transition:background .15s,color .15s,border-color .15s}
+.world-tab.active{background:#246ee8;border-color:#246ee8;color:#fff;box-shadow:0 3px 9px #246ee82a}
+.world-test-panel{min-height:calc(100dvh - 150px);padding:24px 18px 40px}
+.world-test-eyebrow{font-size:11px;font-weight:850;letter-spacing:.12em;color:#3176e8}
+.world-test-panel h1{margin:8px 0;font-size:27px;letter-spacing:-.04em}
+.world-test-panel>p{margin:0;color:#737e8d;font-size:14px;line-height:1.6}
+.world-character-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:24px}
+.world-character-card{min-height:118px;display:flex;flex-direction:column;justify-content:flex-end;gap:5px;padding:15px;border:1px solid #e8ebf0;border-radius:18px;background:linear-gradient(145deg,#fff,#f6f8fb);box-shadow:0 4px 14px #25344a08}
+.world-character-number{font-size:11px;color:#9aa4b2;font-weight:800}
+.world-character-card b{font-size:19px;color:#263244}
+.world-character-card small{font-size:11px;color:#8b95a3}
+.world-test-note{display:flex;flex-direction:column;gap:5px;margin-top:22px;padding:14px;border-radius:14px;background:#eaf2ff;color:#45617f;font-size:12px;line-height:1.6}
+.world-test-note b{color:#2464bd;font-size:13px}
+@media(min-width:560px){.world-tabs{padding-left:24px;padding-right:24px}.world-test-panel{max-width:900px;margin:auto;padding:32px 24px}.world-character-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-height:500px) and (orientation:landscape){.world-tabs{padding-top:5px;padding-bottom:5px}.world-tab{padding:7px}.world-test-panel{min-height:0;padding-top:14px}}
