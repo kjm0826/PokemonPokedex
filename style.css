@@ -248,3 +248,10 @@ body.tv-mirror .color-msg{font-size:20px}
 .tv-scan-card b{font-size:20px}.tv-scan-card p{margin:0;font-size:14px;color:#667085}
 .tv-scan-card video{width:100%;border-radius:14px;background:#111}.tv-scan-card small{font-size:13px;color:#667085}
 .tv-scan-card button{border:0;border-radius:12px;padding:12px 22px;background:#eef1f5;font-weight:700}
+
+/* 색칠판 위쪽의 독립 TV 전송 버튼 */
+.color-stage{position:relative}
+.color-send-btn{position:absolute;top:8px;right:8px;z-index:8;border:0;border-radius:999px;padding:10px 16px;background:#1769e8;color:#fff;font-size:14px;font-weight:800;box-shadow:0 5px 16px #1769e844;cursor:pointer}
+.color-send-btn:active{transform:scale(.96)}
+.color-send-btn:focus-visible{outline:3px solid #9cc5ff;outline-offset:2px}
+body.tv-mirror .color-send-btn{display:none}
