@@ -1,0 +1,13 @@
+{
+  "name": "포켓몬 도감",
+  "short_name": "포켓몬 도감",
+  "description": "한글 이름으로 포켓몬을 검색하는 도감",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f5f7fb",
+  "theme_color": "#f5f7fb",
+  "icons": [
+    {"src":"./icons/pokeball.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}
+  ]
+}
