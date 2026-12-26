@@ -52,7 +52,7 @@ function setupColoring(root,url,name,id){
  <div class="color-tools"><button type="button" data-tool="fill" class="active">칸 채우기</button><button type="button" data-tool="brush">붓</button><button type="button" data-tool="erase">지우개</button><button type="button" data-act="undo">되돌리기</button><button type="button" data-act="clear">전체 지우기</button><button type="button" data-act="save">저장하기</button><button type="button" data-act="tv">TV로 그림 보내기</button></div></div>`;
  const paint=root.querySelector('.color-paint'),lines=root.querySelector('.color-lines'),msg=root.querySelector('.color-msg');
  const tvBtn=root.querySelector('[data-act=tv]');
- const tvState=window.__pokemonTvState||(window.__pokemonTvState={peer:null,conn:null});
+ const tvState=window.__pokemonTvState||(window.__pokemonTvState={peer:null,conn:null});\n if(tvState.conn&&tvState.conn.open)tvBtn.textContent='TV 연결 끊기';
  const sendTvFrame=()=>{
   if(!tvState.conn||!tvState.conn.open)return;
   const frame=document.createElement('canvas');frame.width=frame.height=COLOR_SIZE;
