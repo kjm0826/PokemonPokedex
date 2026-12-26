@@ -33,11 +33,11 @@ function lineMask(d,W,H){
 }
 
 // 누른 곳에서 선을 만날 때까지 색을 채움
-function floodFill(d,mask,W,H,x,y,rgb){
- const start=y*W+x;if(mask[start])return false;
+function floodFill(d,mask,inside,W,H,x,y,rgb){
+ const start=y*W+x;if(mask[start]||!inside[start])return false;
  const filled=new Uint8Array(W*H),stack=[start];filled[start]=1;
  while(stack.length){const p=stack.pop(),px=p%W;
-  for(const q of [px>0?p-1:-1,px<W-1?p+1:-1,p-W,p+W])if(q>=0&&q<W*H&&!filled[q]&&!mask[q]){filled[q]=1;stack.push(q)}
+  for(const q of [px>0?p-1:-1,px<W-1?p+1:-1,p-W,p+W])if(q>=0&&q<W*H&&!filled[q]&&!mask[q]&&inside[q]){filled[q]=1;stack.push(q)}
  }
  const paint=p=>{d[p*4]=rgb[0];d[p*4+1]=rgb[1];d[p*4+2]=rgb[2];d[p*4+3]=255};
  // 선 밑으로 2픽셀 번지게 해서 흰 틈이 보이지 않게 함
@@ -100,7 +100,7 @@ function setupColoring(root,url,name,id){
  const ctx=paint.getContext('2d',{willReadFrequently:true});
  const queueTvFrame=()=>{clearTimeout(autosaveTimer);autosaveTimer=setTimeout(()=>{try{localStorage.setItem(storeKey,paint.toDataURL('image/png'))}catch(e){console.warn('자동 저장 실패',e)}},500)};
  window.addEventListener('pagehide',()=>{clearTimeout(autosaveTimer);try{localStorage.setItem(storeKey,paint.toDataURL('image/png'))}catch{}},{once:true});
- let color=PALETTE[0][1],tool='fill',mask=null,active=null,history=[];
+ let color=PALETTE[0][1],tool='fill',mask=null,insideMask=null,active=null,history=[];
  const board=root.querySelector('.color-board');
  root.querySelector('[data-act=send-tv]').onclick=()=>{active=null;animateSend()};
  const snapshot=()=>{history.push(ctx.getImageData(0,0,COLOR_SIZE,COLOR_SIZE));if(history.length>12)history.shift()};
@@ -113,6 +113,12 @@ function setupColoring(root,url,name,id){
    const lx=lines.getContext('2d'),scale=Math.min(560/img.width,560/img.height),w=img.width*scale,h=img.height*scale;
    lx.drawImage(img,(COLOR_SIZE-w)/2,(COLOR_SIZE-h)/2,w,h);
    const data=lx.getImageData(0,0,COLOR_SIZE,COLOR_SIZE);
+   insideMask=new Uint8Array(COLOR_SIZE*COLOR_SIZE);
+   for(let i=0;i<insideMask.length;i++){
+    const p=i*4,a=data.data[p+3],r=data.data[p],g=data.data[p+1],b=data.data[p+2];
+    const nearPaper=r>242&&g>242&&b>242;
+    insideMask[i]=a>12&&!nearPaper?1:0;
+   }
    mask=lineMask(data.data,COLOR_SIZE,COLOR_SIZE);
    for(let i=0;i<mask.length;i++){data.data.set([43,47,54,mask[i]*255],i*4)}
    lx.putImageData(data,0,0);msg.remove();queueTvFrame();
@@ -121,11 +127,12 @@ function setupColoring(root,url,name,id){
  img.src=url;
  const point=e=>{const r=paint.getBoundingClientRect();return{x:(e.clientX-r.left)*COLOR_SIZE/r.width,y:(e.clientY-r.top)*COLOR_SIZE/r.height}};
  const stroke=(a,b)=>{ctx.strokeStyle=tool==='erase'?'#ffffff':color;ctx.lineWidth=tool==='erase'?44:28;ctx.lineCap=ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x+.1,b.y);ctx.stroke()};
- paint.onpointerdown=e=>{if(!mask||active)return;const p=point(e);
-  if(tool==='fill'){const x=Math.floor(p.x),y=Math.floor(p.y);if(x<0||y<0||x>=COLOR_SIZE||y>=COLOR_SIZE||mask[y*COLOR_SIZE+x])return;
-   snapshot();const img=ctx.getImageData(0,0,COLOR_SIZE,COLOR_SIZE),n=parseInt(color.slice(1),16);floodFill(img.data,mask,COLOR_SIZE,COLOR_SIZE,x,y,[n>>16,(n>>8)&255,n&255]);ctx.putImageData(img,0,0);queueTvFrame();return}
-  snapshot();active={id:e.pointerId,last:p};stroke(p,p);paint.setPointerCapture(e.pointerId)};
- paint.onpointermove=e=>{if(sendGesture?.id===e.pointerId&&sendGesture.armed)return;if(!active||e.pointerId!==active.id)return;const p=point(e);stroke(active.last,p);active.last=p;queueTvFrame()};
+ const clipPaintToPokemon=()=>{if(!insideMask)return;const im=ctx.getImageData(0,0,COLOR_SIZE,COLOR_SIZE),d=im.data;for(let i=0;i<insideMask.length;i++)if(!insideMask[i]){const p=i*4;d[p]=d[p+1]=d[p+2]=255;d[p+3]=255}ctx.putImageData(im,0,0)};
+ paint.onpointerdown=e=>{if(!mask||!insideMask||active)return;const p=point(e);
+  if(tool==='fill'){const x=Math.floor(p.x),y=Math.floor(p.y);if(x<0||y<0||x>=COLOR_SIZE||y>=COLOR_SIZE||mask[y*COLOR_SIZE+x]||!insideMask[y*COLOR_SIZE+x])return;
+   snapshot();const img=ctx.getImageData(0,0,COLOR_SIZE,COLOR_SIZE),n=parseInt(color.slice(1),16);floodFill(img.data,mask,insideMask,COLOR_SIZE,COLOR_SIZE,x,y,[n>>16,(n>>8)&255,n&255]);ctx.putImageData(img,0,0);queueTvFrame();return}
+  snapshot();active={id:e.pointerId,last:p};stroke(p,p);clipPaintToPokemon();paint.setPointerCapture(e.pointerId)};
+ paint.onpointermove=e=>{if(sendGesture?.id===e.pointerId&&sendGesture.armed)return;if(!active||e.pointerId!==active.id)return;const p=point(e);stroke(active.last,p);clipPaintToPokemon();active.last=p;queueTvFrame()};
  paint.onpointerup=paint.onpointercancel=paint.onlostpointercapture=e=>{if(active&&e.pointerId===active.id){active=null;queueTvFrame()}};
  const choose=(selector,target)=>root.querySelectorAll(selector).forEach(b=>b.classList.toggle('active',b===target));
  root.querySelectorAll('.swatch').forEach(b=>b.onclick=()=>{color=b.dataset.color;choose('.swatch',b);if(tool==='erase')root.querySelector('[data-tool=fill]').click()});
