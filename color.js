@@ -47,7 +47,7 @@ function floodFill(d,mask,W,H,x,y,rgb){
 
 function setupColoring(root,url,name,id){
  const storeKey=`pokemon-color-${id}`;
- root.innerHTML=`<div class="color-stage"><div class="color-board"><canvas class="color-paint" width="${COLOR_SIZE}" height="${COLOR_SIZE}" aria-label="${name} 색칠 그림"></canvas><canvas class="color-lines" width="${COLOR_SIZE}" height="${COLOR_SIZE}"></canvas><p class="color-msg">밑그림을 만드는 중...</p></div></div>
+ root.innerHTML=`<div class="color-stage"><div class="color-board"><canvas class="color-paint" width="${COLOR_SIZE}" height="${COLOR_SIZE}" aria-label="${name} 색칠 그림"></canvas><canvas class="color-lines" width="${COLOR_SIZE}" height="${COLOR_SIZE}"></canvas><p class="color-msg">밑그림을 만드는 중...</p></div><button type="button" class="send-tv-fab" aria-label="TV로 전송"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m0 0L7 8m5-5 5 5M4 14v6h16v-6"/></svg><span>TV로 보내기</span></button><div class="send-tv-hint">그림을 꾹 누르고 위로 올려보세요 ↑</div></div>
  <div class="color-panel"><div class="swatches">${PALETTE.map(([n,c],i)=>`<button type="button" class="swatch${i===0?' active':''}" style="--s:${c}" data-color="${c}" aria-label="${n}"></button>`).join('')}</div>
  <div class="color-tools"><button type="button" data-tool="fill" class="active">칸 채우기</button><button type="button" data-tool="brush">붓</button><button type="button" data-tool="erase">지우개</button><button type="button" data-act="undo">되돌리기</button><button type="button" data-act="clear">전체 지우기</button><button type="button" data-act="save">저장하기</button><button type="button" data-act="tv">TV QR 연결</button></div></div>`;
  const paint=root.querySelector('.color-paint'),lines=root.querySelector('.color-lines'),msg=root.querySelector('.color-msg');
@@ -55,7 +55,7 @@ function setupColoring(root,url,name,id){
  const tvState=window.__pokemonTvState||(window.__pokemonTvState={peer:null,conn:null,render:null});
  if(tvState.conn&&tvState.conn.open)tvBtn.textContent='TV 연결됨';
  const sendTvFrame=()=>{
-  if(!tvState.conn||!tvState.conn.open)return;
+  if(!tvState.conn||!tvState.conn.open)return false;
   const frame=document.createElement('canvas');frame.width=frame.height=COLOR_SIZE;
   const fctx=frame.getContext('2d',{willReadFrequently:true});
   const pixels=ctx.getImageData(0,0,COLOR_SIZE,COLOR_SIZE);
@@ -66,8 +66,31 @@ function setupColoring(root,url,name,id){
   }
   fctx.putImageData(pixels,0,0);fctx.drawImage(lines,0,0);
   try{tvState.conn.send({type:'pokemon-frame',id:String(id),image:frame.toDataURL('image/png'),name})}
-  catch(e){console.warn('TV 전송 실패',e)}
+  catch(e){console.warn('TV 전송 실패',e);return false}
+  return true;
  };
+ const sendFab=root.querySelector('.send-tv-fab');
+ const animateSend=()=>{
+  if(!tvState.conn||!tvState.conn.open){
+   sendFab.classList.add('need-connect');
+   sendFab.querySelector('span').textContent='먼저 TV 연결';
+   setTimeout(()=>{sendFab.classList.remove('need-connect');sendFab.querySelector('span').textContent='TV로 보내기'},1600);
+   return;
+  }
+  sendTvFrame();
+  const rect=paint.getBoundingClientRect(),ghost=document.createElement('canvas');
+  ghost.width=COLOR_SIZE;ghost.height=COLOR_SIZE;ghost.className='pokemon-send-flight';
+  ghost.style.left=rect.left+'px';ghost.style.top=rect.top+'px';
+  ghost.style.width=rect.width+'px';ghost.style.height=rect.height+'px';
+  const g=ghost.getContext('2d');g.drawImage(paint,0,0);g.drawImage(lines,0,0);
+  document.body.appendChild(ghost);
+  requestAnimationFrame(()=>ghost.classList.add('is-flying'));
+  ghost.addEventListener('animationend',()=>ghost.remove(),{once:true});
+  sendFab.classList.add('sent');
+  sendFab.querySelector('span').textContent='전송했어요!';
+  setTimeout(()=>{sendFab.classList.remove('sent');sendFab.querySelector('span').textContent='TV로 보내기'},1300);
+ };
+ sendFab.onclick=animateSend;
  tvState.render=sendTvFrame;
  let tvTimer=null;
  const queueTvFrame=()=>{clearTimeout(tvTimer);tvTimer=setTimeout(()=>{if(tvState.render)tvState.render()},450)};
@@ -128,6 +151,16 @@ function setupColoring(root,url,name,id){
  };
  const ctx=paint.getContext('2d',{willReadFrequently:true});
  let color=PALETTE[0][1],tool='fill',mask=null,active=null,history=[];
+ // 그림을 길게 누른 뒤 위로 밀면 TV로 전송
+ const board=root.querySelector('.color-board');let sendGesture=null;
+ board.addEventListener('pointerdown',e=>{sendGesture={id:e.pointerId,x:e.clientX,y:e.clientY,time:Date.now(),moved:false}});
+ board.addEventListener('pointermove',e=>{if(!sendGesture||sendGesture.id!==e.pointerId)return;if(sendGesture.y-e.clientY>55)sendGesture.moved=true});
+ board.addEventListener('pointerup',e=>{
+  if(!sendGesture||sendGesture.id!==e.pointerId)return;
+  const g=sendGesture;sendGesture=null;
+  if(Date.now()-g.time>=280&&g.y-e.clientY>=65){e.preventDefault();animateSend()}
+ });
+ board.addEventListener('pointercancel',()=>sendGesture=null);
  const snapshot=()=>{history.push(ctx.getImageData(0,0,COLOR_SIZE,COLOR_SIZE));if(history.length>12)history.shift()};
  const white=()=>{ctx.fillStyle='#fff';ctx.fillRect(0,0,COLOR_SIZE,COLOR_SIZE)};
  white();
