@@ -94,7 +94,7 @@ function render(reset=true){
  chunk.forEach(p=>{
   const card=document.createElement("button");card.className="pokemon";
   const cardTypes=Object.keys(typeKo).filter(t=>(typePokemonIds[t]||[]).includes(p.id));
-  card.innerHTML=`<div class="art"><img loading="lazy" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${p.id}.png" alt="${p.name}" onerror="this.src='https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${p.id}.png'"></div><div class="pokemon-info"><div class="number">NO. ${String(p.id).padStart(4,"0")}</div><div class="pokemon-name-box"><span class="info-label">포켓몬 이름</span><div class="pname">${p.name}</div><div class="genus">${p.genus}</div></div><div class="pokemon-type-box"><span class="info-label">타입</span><div class="card-types">${cardTypes.map(t=>`<span class="type type-${t}">${typeKo[t]}</span>`).join("")||'<span class="type">정보 없음</span>'}</div></div></div>`;
+  card.innerHTML=`<div class="art"><img loading="lazy" src="${p.image||`https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${p.id}.png`}" alt="${p.name}" onerror="this.src='https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${p.id}.png'"></div><div class="pokemon-info"><div class="number">NO. ${String(p.id).padStart(4,"0")}</div><div class="pokemon-name-box"><span class="info-label">포켓몬 이름</span><div class="pname">${p.name}</div><div class="genus">${p.genus}</div></div><div class="pokemon-type-box"><span class="info-label">타입</span><div class="card-types">${cardTypes.map(t=>`<span class="type type-${t}">${typeKo[t]}</span>`).join("")||'<span class="type">정보 없음</span>'}</div></div></div>`;
   card.addEventListener("click",()=>{addRecent(p.name);showDetail(p)});results.appendChild(card);
  });
  $("#resultCount").textContent=`${filtered.length.toLocaleString()}종`;
@@ -112,7 +112,7 @@ function renderRecent(){
   btn.onclick=()=>{const p=all.find(x=>x.name===word);if(p){addRecent(word);showDetail(p)}};wrap.appendChild(btn)});
 }
 function markChips(){
- document.querySelectorAll("#typeChips button").forEach(x=>x.classList.toggle("active",x.dataset.type===selectedType));
+ document.querySelectorAll("#typeChips button").forEach(x=>x.classList.toggle("active",x.dataset.type==="mega"?activeDex==="mega":x.dataset.type===selectedType));
  document.querySelectorAll("#initialChips button").forEach(x=>x.classList.toggle("active",x.textContent===selectedInitial));
 }
 function markSortChips(){
@@ -134,7 +134,7 @@ async function loadMegaPokemon(){
    const base=all.find(x=>x.id===speciesId);
    if(!base)return null;
    const suffix=form.name.endsWith("-mega-x")?" X":form.name.endsWith("-mega-y")?" Y":"";
-   return {id:data.id,name:"메가"+base.name+suffix,genus:"메가진화",english:form.name,url:form.url,baseName:base.name};
+   return {id:data.id,name:"메가"+base.name+suffix,genus:"메가진화",english:form.name,url:form.url,baseName:base.name,types:data.types.map(t=>t.type.name),image:data.sprites.other?.["official-artwork"]?.front_default||data.sprites.front_default};
   }catch{return null}
  }));
  megaPokemon=entries.filter(Boolean).sort((a,b)=>a.name.localeCompare(b.name,"ko"));
@@ -146,7 +146,7 @@ async function search(){
  if(activeDex==="mega"&&!megaLoaded){try{await loadMegaPokemon()}catch(e){statusEl.textContent="메가진화 목록을 불러오지 못했습니다.";return}}
  if(!q&&!selectedType&&!selectedInitial&&activeSort!=="recent"&&activeDex==="normal"){filtered=[];$("#resultTitle").textContent="포켓몬 검색";$("#resultCount").textContent="이름을 입력하거나 칩을 선택해 주세요.";results.innerHTML='<div class="empty"><div class="empty-ball">◎</div><b>포켓몬을 검색하거나 칩을 눌러 보세요</b><span>한글 이름 · 영문 이름 · 도감 번호 · ㄱㄴㄷ · 타입 검색</span></div>';return}
  const source=activeDex==='mega'?megaPokemon:all;
- filtered=source.filter(p=>(!q||p.name.toLocaleLowerCase("ko").includes(q)||p.english.includes(q)||String(p.id)===q||p.baseName?.toLocaleLowerCase("ko").includes(q))&&(!selectedType||(typePokemonIds[selectedType]||[]).includes(p.id))&&(!selectedInitial||initialOf(p.name)===selectedInitial));
+ filtered=source.filter(p=>(!q||p.name.toLocaleLowerCase("ko").includes(q)||p.english.includes(q)||String(p.id)===q||p.baseName?.toLocaleLowerCase("ko").includes(q))&&(!selectedType||(activeDex==="mega"?(p.types||[]).includes(selectedType):(typePokemonIds[selectedType]||[]).includes(p.id)))&&(!selectedInitial||initialOf(p.baseName||p.name)===selectedInitial));
  if(activeSort==="recent"){
   const recent=cacheGet(RECENT_KEY)||[];
   filtered.sort((a,b)=>{const ai=recent.indexOf(a.name),bi=recent.indexOf(b.name);return (ai<0?999:ai)-(bi<0?999:bi)||a.name.localeCompare(b.name,"ko")});
@@ -236,12 +236,11 @@ async function loadTypes(){
  const wrap=$('#typeChips');wrap.innerHTML='';const names=Object.keys(typeKo);
  await Promise.all(names.map(async key=>{try{const d=await fetch(API+'/type/'+key).then(r=>r.json());typePokemonIds[key]=d.pokemon.map(x=>Number(x.pokemon.url.match(/\/(\d+)\/?$/)?.[1])).filter(Boolean)}catch{typePokemonIds[key]=[]}}));
  names.forEach(key=>{const btn=document.createElement('button');btn.type='button';btn.className='type-chip';btn.textContent=typeKo[key];btn.dataset.type=key;btn.onclick=()=>{selectedType=selectedType===key?'':key;markChips();search()};wrap.appendChild(btn)});
+ const megaBtn=document.createElement("button");megaBtn.type="button";megaBtn.className="type-chip";megaBtn.textContent="메가진화";megaBtn.dataset.type="mega";megaBtn.onclick=()=>{activeDex=activeDex==="mega"?"normal":"mega";selectedType="";markChips();search()};wrap.appendChild(megaBtn);
 }
 input.addEventListener("input",()=>{clearTimeout(searchTimer);searchTimer=setTimeout(search,120)});
 $("#clearBtn").onclick=()=>{input.value="";search();input.focus()};
 $("#pokemonSortChips").querySelectorAll("button").forEach(btn=>btn.addEventListener("click",()=>{activeSort=btn.dataset.sort;markSortChips();search()}));
-$("#normalDexBtn").addEventListener("click",()=>{activeDex="normal";$("#normalDexBtn").classList.add("active");$("#megaDexBtn").classList.remove("active");search()});
-$("#megaDexBtn").addEventListener("click",()=>{activeDex="mega";$("#megaDexBtn").classList.add("active");$("#normalDexBtn").classList.remove("active");search()});
 $("#recentClear").onclick=()=>{cacheSet(RECENT_KEY,[]);renderRecent()};
 setupWorldTabs();setupInitials();renderRecent();
 $("#closeDialog").onclick=()=>$("#detailDialog").close();
