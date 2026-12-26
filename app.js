@@ -56,8 +56,8 @@ function gradeWriting(ch,strokes){
  const mask=draw=>{const c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d',{willReadFrequently:true});x.textAlign='center';x.textBaseline='middle';x.font=GLYPH_FONT(N*.7);x.lineCap=x.lineJoin='round';draw(x);const d=x.getImageData(0,0,N,N).data;return Uint8Array.from({length:N*N},(_,i)=>d[i*4+3]>127?1:0)};
  const trace=(x,width)=>{x.lineWidth=width;strokes.forEach(s=>{x.beginPath();s.forEach((p,i)=>x[i?'lineTo':'moveTo']((p.x+.5)*N,(p.y+.5)*N));if(s.length===1)x.lineTo((s[0].x+.5)*N+.1,(s[0].y+.5)*N);x.stroke()})};
  const glyph=mask(x=>x.fillText(ch,N/2,N/2));
- const near=mask(x=>{x.fillText(ch,N/2,N/2);x.lineWidth=N*.11;x.strokeText(ch,N/2,N/2)});
- const wide=mask(x=>trace(x,N*.13)), thin=mask(x=>trace(x,N*.045));
+ const near=mask(x=>{x.fillText(ch,N/2,N/2);x.lineWidth=N*.16;x.strokeText(ch,N/2,N/2)});
+ const wide=mask(x=>trace(x,N*.17)), thin=mask(x=>trace(x,N*.045));
  let total=0,hit=0,ink=0,inside=0;const blocks={};
  for(let i=0;i<N*N;i++){
   if(glyph[i]){total++;hit+=wide[i];const k=Math.floor(i/N/B)+'-'+Math.floor(i%N/B);const b=blocks[k]||(blocks[k]=[0,0]);b[0]++;b[1]+=wide[i]}
@@ -65,8 +65,8 @@ function gradeWriting(ch,strokes){
  }
  const coverage=total?hit/total:0, accuracy=ink?inside/ink:0;
  // 작은 획 하나만 빠져도 통과하지 않도록 구역별로도 확인
- const missing=Object.values(blocks).some(([n,h])=>n>=35&&h/n<.55);
- return{coverage,accuracy,ok:coverage>=.88&&!missing&&accuracy>=.78};
+ const missing=Object.values(blocks).some(([n,h])=>n>=35&&h/n<.3);
+ return{coverage,accuracy,ok:coverage>=.72&&!missing&&accuracy>=.62};
 }
 let writingObserver;
 function setupWritingPractice(name,genus){
@@ -95,7 +95,7 @@ function setupWritingPractice(name,genus){
   const show=(text,state)=>{feedback.textContent=text;feedback.classList.toggle('is-done',state==='done');feedback.classList.toggle('is-retry',state==='retry');canvas.classList.toggle('is-done',state==='done')};
   const check=()=>{const r=gradeWriting(ch,strokes);
    if(r.ok){done=true;show('✓ 잘했어요!','done')}
-   else if(r.accuracy<.78)show('↻ 다시 쓰기','retry');
+   else if(r.accuracy<.62)show('↻ 다시 쓰기','retry');
    else show('더 써요 '+Math.min(99,Math.round(r.coverage*100))+'%')};
   canvas.onpointerdown=e=>{if(done||current)return;last=point(e);current={id:e.pointerId,points:[toStore(last)]};strokes.push(current.points);canvas.setPointerCapture(e.pointerId)};
   canvas.onpointermove=e=>{if(!current||e.pointerId!==current.id||done)return;const p=point(e);line(last,p);current.points.push(toStore(p));last=p};
@@ -131,7 +131,13 @@ $("#sortSelect").onchange=search;
 $("#closeDialog").onclick=()=>$("#detailDialog").close();
 const observer=new IntersectionObserver(entries=>{if(entries[0].isIntersecting&&shown<filtered.length)render(false)});
 observer.observe($("#sentinel"));
-window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstall=e;$("#installBtn").classList.remove("hidden")});
-$("#installBtn").onclick=async()=>{if(!deferredInstall)return;deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;$("#installBtn").classList.add("hidden")};
+// 앱 설치: 브라우저가 지원하면 설치창을, 아니면 방법 안내를 띄움
+const installBtn=$("#installBtn"), installDialog=$("#installDialog");
+const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
+if(!standalone)installBtn.classList.remove("hidden");
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstall=e});
+window.addEventListener("appinstalled",()=>installBtn.classList.add("hidden"));
+installBtn.onclick=async()=>{if(!deferredInstall){installDialog.showModal();return}deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null};
+$("#closeInstall").onclick=()=>installDialog.close();
 if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(console.warn));
 getNames().then(()=>loadTypes()).then(()=>{if(input.value||selectedType)search()}).catch(e=>{statusEl.textContent="데이터를 불러오지 못했습니다. 네트워크 연결을 확인해 주세요.";console.error(e)});

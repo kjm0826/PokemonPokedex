@@ -36,7 +36,7 @@ main{max-width:1440px;margin:auto;padding:8px max(16px,env(safe-area-inset-right
 .toolbar select{flex:none;border:0;border-radius:10px;background:#fff;color:var(--g600);padding:9px 12px;font-size:13px;font-weight:600}
 
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;align-content:start}
-.pokemon{display:flex;flex-direction:column;gap:10px;min-width:0;border:0;border-radius:20px;background:#fff;padding:12px;text-align:left;color:inherit;transition:transform .15s}
+.pokemon{display:flex;flex-direction:column;gap:10px;min-width:0;border:0;border-radius:24px;background:#fff;padding:12px;text-align:left;color:inherit;transition:transform .15s}
 @media(hover:hover){.pokemon:hover{background:var(--g50)}}
 .art{aspect-ratio:4/3;width:100%;border-radius:14px;background:var(--g50);display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);overflow:hidden;padding:6px}
 .art img{width:100%;height:100%;object-fit:contain}
@@ -134,27 +134,12 @@ dialog::backdrop{background:#00000066}
   .writing-practice{padding:10px;gap:6px}.writing-cells{gap:6px}.writing-group{gap:3px}.writing-label{font-size:10px;padding:1px 7px}.writing-row{gap:6px}.writing-feedback{font-size:10px;min-height:14px;margin-top:2px}.writing-heading b{font-size:15px}.writing-heading small{display:none}
   .close{top:21px;right:19px;width:34px;height:34px}
 }
-/* ───── 입체감: 부드러운 그림자 + 눌리는 버튼 ───── */
-:root{--raise:0 1px 2px #17233d14,0 8px 20px #17233d17,inset 0 1px 0 #fff;--key:0 3px 0 #d5dbe3,0 5px 10px #17233d17,inset 0 1px 0 #fff}
-body{background:linear-gradient(180deg,#f4f7fb,#e9edf3)}
-.hero,.pokemon{background:linear-gradient(180deg,#fff,#fbfcfe);box-shadow:var(--raise)}
-.pokemon{border:1px solid #fff;transition:transform .15s,box-shadow .15s}
-@media(hover:hover){.pokemon:hover{transform:translateY(-4px);box-shadow:0 4px 8px #17233d14,0 18px 32px #17233d24}}
-.pokemon:active{transform:translateY(1px) scale(.98);box-shadow:0 2px 5px #17233d1f}
-.art,.detail-art{background:radial-gradient(ellipse at 50% 85%,#dde6f2,#f1f5fa 55%,#fafcff);box-shadow:inset 0 2px 8px #17233d14}
-.art img,.detail-art img{filter:drop-shadow(0 8px 6px #17233d3d)}
-.searchbox{box-shadow:inset 0 2px 5px #17233d14}
-.type-chip,.toolbar select,.writing-heading button,.close,.install{background:linear-gradient(180deg,#fff,#f3f5f8);box-shadow:var(--key);transition:transform .1s,box-shadow .1s}
-.type-chip.active{background:linear-gradient(180deg,#4d97ff,#2b7bf0);box-shadow:0 3px 0 #1b5fc4,0 6px 12px #3182f647,inset 0 1px 0 #ffffff59}
-.type-chip:active,.writing-heading button:active{transform:translateY(3px);box-shadow:0 0 0 #d5dbe3}
-.type{box-shadow:0 2px 0 color-mix(in srgb,var(--c,#8b95a1) 28%,#fff)}
-.stats{background:linear-gradient(180deg,#fff,#f6f8fb);box-shadow:var(--raise)}
-dialog{box-shadow:0 24px 60px #0b142666,0 4px 14px #0b14262e}
-.writing-practice{background:linear-gradient(180deg,#eef2f7,#e8ecf2);box-shadow:inset 0 2px 6px #17233d12}
-.writing-char{background:linear-gradient(180deg,#fff,#fdfeff);border-color:#fff;box-shadow:0 4px 0 #cfd6e0,0 8px 14px #17233d1f}
-.writing-char.is-done{border-color:var(--green);box-shadow:0 4px 0 #028a57,0 8px 14px #03b26c38}
-
-/* 세로모드: 손가락으로 쓰기 좋게 한 줄에 4칸 */
-@media (orientation:portrait){.writing-row{grid-template-columns:repeat(4,minmax(0,1fr))}}
+/* ───── 설치 버튼·안내 ───── */
+.install{background:var(--blue);color:#fff}
+#installDialog{height:fit-content;max-width:420px;padding:24px 20px calc(20px + env(safe-area-inset-bottom));gap:14px;overflow:auto}
+#installDialog h2{margin:0;font-size:20px}
+#installDialog ol{margin:0;padding-left:20px;line-height:1.8;font-size:15px;color:var(--g700);word-break:keep-all}
+#installDialog p{margin:0;font-size:13px;line-height:1.6;color:var(--g500);word-break:keep-all}
+#installDialog button{border:0;border-radius:14px;padding:14px;background:var(--blue);color:#fff;font-weight:600;flex:none}
 
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

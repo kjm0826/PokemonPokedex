@@ -2,12 +2,15 @@
   "name": "포켓몬 도감",
   "short_name": "포켓몬 도감",
   "description": "한글 이름으로 포켓몬을 검색하는 도감",
+  "id": "./",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#f2f4f6",
   "theme_color": "#f2f4f6",
   "icons": [
-    {"src":"./icons/pokeball.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}
+    {"src":"./icons/icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},
+    {"src":"./icons/icon-512.png","sizes":"512x512","type":"image/png","purpose":"any"},
+    {"src":"./icons/maskable-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}
   ]
 }
