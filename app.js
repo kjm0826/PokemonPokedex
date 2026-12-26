@@ -108,6 +108,11 @@ function setupWritingPractice(name,genus){
  });
  });clearBtn.onclick=()=>resetters.forEach(fn=>fn());
 }
+function setupTabs(image,name){
+ const box=$('#detailContent'),tabs=box.querySelectorAll('.practice-tabs button'),write=box.querySelector('.writing-practice'),coloring=$('#coloring');let ready=false;
+ tabs.forEach(tab=>tab.onclick=()=>{const isColor=tab.dataset.tab==='color';tabs.forEach(t=>t.classList.toggle('active',t===tab));write.classList.toggle('hidden',isColor);coloring.classList.toggle('hidden',!isColor);
+  if(isColor&&!ready){ready=true;setupColoring(coloring,image,name)}});
+}
 async function showDetail(p){
  const dlg=$("#detailDialog"), box=$("#detailContent");
  dlg.showModal();box.innerHTML='<div class="empty"><b>포켓몬 정보를 불러오는 중...</b></div>';
@@ -116,8 +121,8 @@ async function showDetail(p){
   const types=data.types.map(t=>t.type.name);
   const abilities=data.abilities.map(a=>a.ability.name.replaceAll("-"," ")).join(", ");
   const image=data.sprites.other?.["official-artwork"]?.front_default||data.sprites.front_default;
-  box.innerHTML=`<div class="detail"><div class="detail-info"><div class="detail-art"><img src="${image}" alt="${p.name}"></div><div class="detail-num">NO. ${String(p.id).padStart(4,"0")} · ${p.english}</div><h2>${p.name}</h2><div class="detail-genus">${p.genus}</div><div class="types">${types.map(t=>`<span class="type type-${t}">${typeKo[t]||t}</span>`).join("")}</div><div class="stats"><div class="stat"><b>${(data.height/10).toFixed(1)}m</b><small>키</small></div><div class="stat"><b>${(data.weight/10).toFixed(1)}kg</b><small>몸무게</small></div><div class="stat"><b>${data.stats.reduce((s,x)=>s+x.base_stat,0)}</b><small>종족값 합계</small></div></div><div class="abilities">특성 · ${abilities}</div></div><section class="writing-practice"><div class="writing-heading"><div><b>이름 따라쓰기</b><small>글자 전체를 선을 따라 써 주세요. 아래 문구를 누르면 그 칸만 지워져요.</small></div><button type="button" id="clearWritingBtn">전체 지우기 ↻</button></div><div id="writingCells" class="writing-cells"></div></section></div>`;
-  setupWritingPractice(p.name,p.genus);
+  box.innerHTML=`<div class="detail"><div class="detail-info"><div class="detail-art"><img src="${image}" alt="${p.name}"></div><div class="detail-num">NO. ${String(p.id).padStart(4,"0")} · ${p.english}</div><h2>${p.name}</h2><div class="detail-genus">${p.genus}</div><div class="types">${types.map(t=>`<span class="type type-${t}">${typeKo[t]||t}</span>`).join("")}</div><div class="stats"><div class="stat"><b>${(data.height/10).toFixed(1)}m</b><small>키</small></div><div class="stat"><b>${(data.weight/10).toFixed(1)}kg</b><small>몸무게</small></div><div class="stat"><b>${data.stats.reduce((s,x)=>s+x.base_stat,0)}</b><small>종족값 합계</small></div></div><div class="abilities">특성 · ${abilities}</div></div><div class="practice"><div class="practice-tabs" role="tablist"><button type="button" role="tab" data-tab="write" class="active">따라쓰기</button><button type="button" role="tab" data-tab="color">색칠하기</button></div><section class="writing-practice"><div class="writing-heading"><div><b>이름 따라쓰기</b><small>글자 전체를 선을 따라 써 주세요. 아래 문구를 누르면 그 칸만 지워져요.</small></div><button type="button" id="clearWritingBtn">전체 지우기 ↻</button></div><div id="writingCells" class="writing-cells"></div></section><section class="coloring hidden" id="coloring"></section></div></div>`;
+  setupWritingPractice(p.name,p.genus);setupTabs(image,p.name);
  }catch{box.innerHTML='<div class="empty"><b>상세 정보를 불러오지 못했습니다.</b><span>잠시 후 다시 시도해 주세요.</span></div>'}
 }
 async function loadTypes(){
