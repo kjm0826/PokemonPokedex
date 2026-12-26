@@ -33,25 +33,41 @@ function lineMask(d,W,H){
  return thick;
 }
 
-// 계단 모양의 선 마스크를 2배로 키워 부드러운 곡선 선으로 그림
-function drawSmoothLines(canvas,mask){
- const small=document.createElement('canvas');small.width=small.height=COLOR_SIZE;
- const sx=small.getContext('2d'),src=sx.createImageData(COLOR_SIZE,COLOR_SIZE);
- for(let i=0;i<mask.length;i++)src.data[i*4+3]=mask[i]*255;
- sx.putImageData(src,0,0);
- const N=LINE_SIZE;canvas.width=canvas.height=N;
- const x=canvas.getContext('2d',{willReadFrequently:true});x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';
- x.drawImage(small,0,0,N,N);
- const img=x.getImageData(0,0,N,N),d=img.data;
- let a=new Float32Array(N*N),b=new Float32Array(N*N);
- for(let i=0;i<N*N;i++)a[i]=d[i*4+3]/255;
- // 가로·세로 흐림을 두 번 해서 모서리를 둥글린 뒤, 가장자리만 다시 선명하게
- for(let pass=0;pass<2;pass++)for(const step of [1,N]){
-  for(let i=0;i<N*N;i++)b[i]=((a[i-2*step]||0)+(a[i-step]||0)+a[i]+(a[i+step]||0)+(a[i+2*step]||0))/5;
-  [a,b]=[b,a];
+// 두꺼운 선을 끊김 없이 1픽셀 뼈대로 깎음 (Zhang-Suen). 작은 칸이 넓어져 색칠하기 쉬움
+function thinMask(src,W,H){
+ const m=Uint8Array.from(src);
+ let points=[];for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++)if(m[y*W+x])points.push(y*W+x);
+ for(let changed=true;changed;){
+  changed=false;
+  for(let step=0;step<2;step++){
+   const gone=points.filter(i=>{
+    const n=[m[i-W],m[i-W+1],m[i+1],m[i+W+1],m[i+W],m[i+W-1],m[i-1],m[i-W-1]];
+    let count=0,turns=0;for(let k=0;k<8;k++){count+=n[k];if(!n[k]&&n[(k+1)%8])turns++}
+    if(count<2||count>6||turns!==1)return false;
+    const [u,,r,,d,,l]=n;
+    return step?!(u&&r&&l)&&!(u&&d&&l):!(u&&r&&d)&&!(r&&d&&l);
+   });
+   if(gone.length){changed=true;gone.forEach(i=>m[i]=0);points=points.filter(i=>m[i])}
+  }
  }
- for(let i=0;i<N*N;i++){const t=Math.min(1,Math.max(0,(a[i]-.3)/.3));d.set([43,47,54,Math.round(t*t*(3-2*t)*255)],i*4)}
- x.putImageData(img,0,0);
+ return m;
+}
+
+// 뼈대 픽셀을 이어 2배 해상도에 가늘고 부드러운 선으로 그림
+function drawSmoothLines(canvas,mask){
+ const W=COLOR_SIZE,scale=LINE_SIZE/COLOR_SIZE;
+ canvas.width=canvas.height=LINE_SIZE;
+ const near=i=>{const list=[-1,1,-W,W].map(o=>i+o).filter(q=>mask[q]);
+  // 대각선은 직각으로 이어지는 길이 없을 때만 연결
+  for(const dy of [-W,W])for(const dx of [-1,1])if(mask[i+dy+dx]&&!mask[i+dy]&&!mask[i+dx])list.push(i+dy+dx);
+  return list};
+ const links=new Map();for(let i=0;i<mask.length;i++)if(mask[i])links.set(i,near(i));
+ let pos=new Map([...links.keys()].map(i=>[i,[i%W+.5,Math.floor(i/W)+.5]]));
+ // 선 중간의 점만 이웃과 평균 내어 계단 모양을 없앰
+ for(let pass=0;pass<3;pass++){const next=new Map(pos);links.forEach((n,i)=>{if(n.length!==2)return;const a=pos.get(n[0]),p=pos.get(i),b=pos.get(n[1]);next.set(i,[(a[0]+2*p[0]+b[0])/4,(a[1]+2*p[1]+b[1])/4])});pos=next}
+ const x=canvas.getContext('2d');x.strokeStyle='#2b2f36';x.lineWidth=2.1*scale;x.lineCap=x.lineJoin='round';x.beginPath();
+ links.forEach((n,i)=>n.forEach(q=>{if(q<i)return;const a=pos.get(i),b=pos.get(q);x.moveTo(a[0]*scale,a[1]*scale);x.lineTo(b[0]*scale,b[1]*scale)}));
+ x.stroke();
 }
 
 // 누른 곳에서 선을 만날 때까지 색을 채움
@@ -141,7 +157,7 @@ function setupColoring(root,url,name,id){
     const nearPaper=r>242&&g>242&&b>242;
     insideMask[i]=a>12&&!nearPaper?1:0;
    }
-   mask=lineMask(data.data,COLOR_SIZE,COLOR_SIZE);
+   mask=thinMask(lineMask(data.data,COLOR_SIZE,COLOR_SIZE),COLOR_SIZE,COLOR_SIZE);
    drawSmoothLines(lines,mask);msg.remove();queueTvFrame();
   }catch(e){console.error(e);msg.textContent='밑그림을 만들지 못했어요.'}};
  img.onerror=()=>msg.textContent='그림을 불러오지 못했어요.';
