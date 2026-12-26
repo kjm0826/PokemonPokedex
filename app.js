@@ -10,20 +10,32 @@ function setupWorldTabs(){
  const mainSections=[document.querySelector(".hero"),document.querySelector(".toolbar"),document.querySelector("#results"),document.querySelector("#sentinel")];
  const panel=$("#worldTestPanel");
  const content={
-  tayo:{title:"꼬마버스 타요",tag:"TAYO WORLD",desc:"캐릭터 이미지를 불러오면 포켓몬과 같은 방식으로 데생을 만들고 색칠할 수 있어요.",items:["타요","로기","라니","가니"]},
-  dino:{title:"고고 다이노",tag:"GO GO DINO",desc:"공식 캐릭터 이미지를 불러와 외곽선 밑그림으로 변환해 보세요.",items:["렉스","토모","핑","비키"]}
+  tayo:{title:"꼬마버스 타요",tag:"TAYO WORLD",source:"아이코닉스 공식 캐릭터 페이지",sourceUrl:"https://www.iconix.co.kr/works/iconix-detail.php?idx=28",items:[
+   ["타요","https://www.iconix.co.kr/uploaded/product/28/char_d64da0eac192c27d2d2b2f9acd7564d5.png"],
+   ["로기","https://www.iconix.co.kr/uploaded/product/28/char_d6666f71f3e88bebb763e8d9b8190e15.png"],
+   ["라니","https://www.iconix.co.kr/uploaded/product/28/char_55a7add23efb3129849c881c98a7b145.png"],
+   ["가니","https://www.iconix.co.kr/uploaded/product/28/char_0cff497feb783cc64e7cbe4a8a3b0499.png"],
+   ["하나","https://www.iconix.co.kr/uploaded/product/28/char_86b5d63ca25fa9ebc003171c5a12ef87.png"],
+   ["프랭크","https://www.iconix.co.kr/uploaded/product/28/char_205be5639ddefceb92a983191596cd2f.png"],
+   ["패트","https://www.iconix.co.kr/uploaded/product/28/char_0cb66ed4e3586f6eff824d276c3b4107.png"],
+   ["포코","https://www.iconix.co.kr/uploaded/product/28/char_64bada01325763a4ff148d15ec2b7cd8.png"],
+   ["빌리","https://www.iconix.co.kr/uploaded/product/28/char_99b9458553f76a32365c3533fa9dd4d8.png"]
+  ]},
+  dino:{title:"고고 다이노",tag:"GO GO DINO",source:"고고다이노 공식 캐릭터 페이지",sourceUrl:"https://gogodino.imweb.me/episode",items:[
+   ["토모","https://cdn.imweb.me/thumbnail/20250329/b127f824cd7f2.png"],
+   ["핑","https://cdn.imweb.me/thumbnail/20250329/a7a37d18b55e0.png"],
+   ["렉스","https://cdn.imweb.me/thumbnail/20250329/4fbacdd7089da.png"],
+   ["로키","https://cdn.imweb.me/thumbnail/20250329/d8e12b167cd75.png"],
+   ["비키","https://cdn.imweb.me/thumbnail/20250329/370fa481b2289.png"],
+   ["포키","https://cdn.imweb.me/thumbnail/20250329/a32b778a859b3.png"]
+  ]}
  };
- function openWorldColoring(file,name,world){
+ function openWorldColoring(url,name,world){
   const dlg=$("#detailDialog"),box=$("#detailContent");
   const id=world+"-"+name.replace(/[^a-zA-Z0-9가-힣]/g,"-");
-  const reader=new FileReader();
-  reader.onload=()=>{
-   box.innerHTML=`<div class="detail world-color-detail"><div class="detail-info"><div class="detail-num">${world==="tayo"?"TAYO WORLD":"GO GO DINO"} · TEST</div><h2>${name}</h2><div class="detail-genus">이미지에서 데생을 추출했어요. 색칠해 보세요!</div></div><div class="practice"><section class="coloring" id="worldColoring"></section></div></div>`;
-   dlg.showModal();
-   setupColoring($("#worldColoring"),reader.result,name,id);
-  };
-  reader.onerror=()=>alert("이미지를 읽지 못했어요. 다른 이미지로 다시 시도해 주세요.");
-  reader.readAsDataURL(file);
+  box.innerHTML=`<div class="detail world-color-detail"><div class="detail-info"><div class="detail-num">${world==="tayo"?"TAYO WORLD":"GO GO DINO"} · OUTLINE TEST</div><h2>${name}</h2><div class="detail-genus">공식 캐릭터 이미지를 데생으로 변환했어요. 색칠해 보세요!</div></div><div class="practice"><section class="coloring" id="worldColoring"></section></div></div>`;
+  dlg.showModal();
+  setupColoring($("#worldColoring"),url,name,id);
  }
  function select(world){
   tabs.forEach(t=>{const on=t.dataset.world===world;t.classList.toggle("active",on);t.setAttribute("aria-selected",String(on))});
@@ -31,13 +43,8 @@ function setupWorldTabs(){
   panel.classList.toggle("hidden",world==="pokemon");
   if(world!=="pokemon"){
    const d=content[world];
-   panel.innerHTML=`<div class="world-test-eyebrow">${d.tag} · OUTLINE TEST</div><h1>${d.title}</h1><p>${d.desc}</p><div class="world-character-grid">${d.items.map((name,i)=>`<div class="world-character-card"><span class="world-character-number">0${i+1}</span><b>${name}</b><small>이미지를 선택해 데생 만들기</small><label class="world-image-pick">이미지 불러오기<input type="file" accept="image/*" data-character="${name}" hidden></label></div>`).join("")}</div><div class="world-test-note"><b>데생 변환 테스트</b><span>캐릭터 카드에서 이미지 파일을 선택하면 컬러·명암을 분석해 외곽선 밑그림으로 바꿉니다. 변환 후 기존 색칠 도구와 TV 전송을 그대로 사용할 수 있어요. 선이 복잡한 사진은 결과가 매끄럽지 않을 수 있습니다.</span></div>`;
-   panel.querySelectorAll('input[type="file"]').forEach(input=>input.addEventListener("change",e=>{
-    const file=e.target.files?.[0];if(!file)return;
-    if(!file.type.startsWith("image/")){alert("이미지 파일만 선택할 수 있어요.");return}
-    openWorldColoring(file,input.dataset.character,world);
-    e.target.value="";
-   }));
+   panel.innerHTML=`<div class="world-test-eyebrow">${d.tag} · OUTLINE TEST</div><h1>${d.title}</h1><p>공식 캐릭터 이미지를 불러왔어요. 캐릭터를 누르면 자동으로 외곽선을 추출해 색칠할 수 있습니다.</p><div class="world-character-grid">${d.items.map(([name,url],i)=>`<button type="button" class="world-character-card" data-image-url="${url}" data-character="${name}"><span class="world-character-number">0${i+1}</span><img class="world-character-thumb" src="${url}" alt="${name}" loading="lazy" referrerpolicy="no-referrer"><b>${name}</b><small>눌러서 데생 만들기</small></button>`).join("")}</div><div class="world-test-note"><b>이미지 출처</b><span>${d.source} · <a href="${d.sourceUrl}" target="_blank" rel="noopener">원본 페이지 열기</a><br>이미지를 누르면 기존 색칠 엔진이 배경을 제외하고 외곽선을 추출합니다. 외부 이미지 서버의 접근 정책에 따라 일부 이미지가 로드되지 않을 수 있습니다.</span></div>`;
+   panel.querySelectorAll(".world-character-card").forEach(card=>card.addEventListener("click",()=>openWorldColoring(card.dataset.imageUrl,card.dataset.character,world)));
   }
   document.querySelector(".brand b").textContent=world==="pokemon"?"포켓몬 도감":content[world].title;
   document.querySelector(".brand small").textContent=world==="pokemon"?"Pokémon Search":content[world].tag;
