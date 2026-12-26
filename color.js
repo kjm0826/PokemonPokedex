@@ -153,14 +153,26 @@ function setupColoring(root,url,name,id){
  let color=PALETTE[0][1],tool='fill',mask=null,active=null,history=[];
  // 그림을 길게 누른 뒤 위로 밀면 TV로 전송
  const board=root.querySelector('.color-board');let sendGesture=null;
- board.addEventListener('pointerdown',e=>{sendGesture={id:e.pointerId,x:e.clientX,y:e.clientY,time:Date.now(),moved:false}});
- board.addEventListener('pointermove',e=>{if(!sendGesture||sendGesture.id!==e.pointerId)return;if(sendGesture.y-e.clientY>55)sendGesture.moved=true});
+ // 캡처 단계에서 추적해 Android 터치 스크롤/캔버스 이벤트와 충돌하지 않게 처리
+ board.addEventListener('pointerdown',e=>{
+  if(e.pointerType==='mouse'&&e.button!==0)return;
+  sendGesture={id:e.pointerId,x:e.clientX,y:e.clientY,time:Date.now(),moved:false};
+  try{paint.setPointerCapture(e.pointerId)}catch{}
+ },true);
+ board.addEventListener('pointermove',e=>{
+  if(!sendGesture||sendGesture.id!==e.pointerId)return;
+  const dy=sendGesture.y-e.clientY;
+  if(dy>45)sendGesture.moved=true;
+ },true);
  board.addEventListener('pointerup',e=>{
   if(!sendGesture||sendGesture.id!==e.pointerId)return;
   const g=sendGesture;sendGesture=null;
-  if(Date.now()-g.time>=280&&g.y-e.clientY>=65){e.preventDefault();animateSend()}
- });
- board.addEventListener('pointercancel',()=>sendGesture=null);
+  const dy=g.y-e.clientY,dx=Math.abs(g.x-e.clientX);
+  if(Date.now()-g.time>=250&&dy>=55&&dy>dx*.8){
+   e.preventDefault();e.stopPropagation();active=null;animateSend();
+  }
+ },true);
+ board.addEventListener('pointercancel',()=>sendGesture=null,true);
  const snapshot=()=>{history.push(ctx.getImageData(0,0,COLOR_SIZE,COLOR_SIZE));if(history.length>12)history.shift()};
  const white=()=>{ctx.fillStyle='#fff';ctx.fillRect(0,0,COLOR_SIZE,COLOR_SIZE)};
  white();
@@ -183,7 +195,7 @@ function setupColoring(root,url,name,id){
   if(tool==='fill'){const x=Math.floor(p.x),y=Math.floor(p.y);if(x<0||y<0||x>=COLOR_SIZE||y>=COLOR_SIZE||mask[y*COLOR_SIZE+x])return;
    snapshot();const img=ctx.getImageData(0,0,COLOR_SIZE,COLOR_SIZE),n=parseInt(color.slice(1),16);floodFill(img.data,mask,COLOR_SIZE,COLOR_SIZE,x,y,[n>>16,(n>>8)&255,n&255]);ctx.putImageData(img,0,0);queueTvFrame();return}
   snapshot();active={id:e.pointerId,last:p};stroke(p,p);paint.setPointerCapture(e.pointerId)};
- paint.onpointermove=e=>{if(!active||e.pointerId!==active.id)return;const p=point(e);stroke(active.last,p);active.last=p;queueTvFrame()};
+ paint.onpointermove=e=>{if(sendGesture?.id===e.pointerId&&sendGesture.moved)return;if(!active||e.pointerId!==active.id)return;const p=point(e);stroke(active.last,p);active.last=p;queueTvFrame()};
  paint.onpointerup=paint.onpointercancel=paint.onlostpointercapture=e=>{if(active&&e.pointerId===active.id){active=null;queueTvFrame()}};
  const choose=(selector,target)=>root.querySelectorAll(selector).forEach(b=>b.classList.toggle('active',b===target));
  root.querySelectorAll('.swatch').forEach(b=>b.onclick=()=>{color=b.dataset.color;choose('.swatch',b);if(tool==='erase')root.querySelector('[data-tool=fill]').click()});
