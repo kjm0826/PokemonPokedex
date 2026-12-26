@@ -56,20 +56,14 @@ function setupColoring(root,url,name,id){
   const full=document.createElement('canvas');full.width=full.height=COLOR_SIZE;
   const fctx=full.getContext('2d',{willReadFrequently:true});
   const pixels=ctx.getImageData(0,0,COLOR_SIZE,COLOR_SIZE);
-  // 색칠판의 흰 바탕은 제거하고 색칠된 영역만 투명 배경 위에 합성합니다.
+  // 흰 색칠판 바탕만 투명하게 만들고 원래 색칠판 크기와 비율은 유지합니다.
   for(let i=0;i<pixels.data.length;i+=4){
    if(pixels.data[i]>248&&pixels.data[i+1]>248&&pixels.data[i+2]>248)pixels.data[i+3]=0;
    else pixels.data[i+3]=255;
   }
   fctx.putImageData(pixels,0,0);fctx.drawImage(lines,0,0);
-  const data=fctx.getImageData(0,0,COLOR_SIZE,COLOR_SIZE).data;
-  let minX=COLOR_SIZE,minY=COLOR_SIZE,maxX=-1,maxY=-1;
-  for(let y=0;y<COLOR_SIZE;y++)for(let x=0;x<COLOR_SIZE;x++)if(data[(y*COLOR_SIZE+x)*4+3]>12){minX=Math.min(minX,x);minY=Math.min(minY,y);maxX=Math.max(maxX,x);maxY=Math.max(maxY,y)}
-  if(maxX<0)return full;
-  const pad=18;minX=Math.max(0,minX-pad);minY=Math.max(0,minY-pad);maxX=Math.min(COLOR_SIZE-1,maxX+pad);maxY=Math.min(COLOR_SIZE-1,maxY+pad);
-  const cropped=document.createElement('canvas');cropped.width=maxX-minX+1;cropped.height=maxY-minY+1;
-  cropped.getContext('2d').drawImage(full,minX,minY,cropped.width,cropped.height,0,0,cropped.width,cropped.height);
-  return cropped;
+  // 자동 크롭하지 않습니다. TV 화면의 기존 포켓몬 크기/배치를 그대로 유지합니다.
+  return full;
  };
  const sendTvFrame=()=>{
   if(!tvState.conn||!tvState.conn.open)return false;
@@ -87,10 +81,13 @@ function setupColoring(root,url,name,id){
  const animateSend=()=>{
   if(!tvState.conn||!tvState.conn.open){showTvToast('먼저 TV QR을 연결해 주세요');return}
   if(!sendTvFrame()){showTvToast('전송에 실패했어요. TV를 다시 연결해 주세요');return}
-  const rect=paint.getBoundingClientRect(),ghost=composeTvImage();
+  const rect=board.getBoundingClientRect(),ghost=composeTvImage();
   ghost.className='pokemon-send-flight';
   ghost.style.left=rect.left+'px';ghost.style.top=rect.top+'px';
   ghost.style.width=rect.width+'px';ghost.style.height=rect.height+'px';
+  // 색칠판 위에 겹쳐진 그림이 앱 상단 중앙을 향해 날아가도록 목적지를 계산합니다.
+  ghost.style.setProperty('--fly-x',(window.innerWidth/2-(rect.left+rect.width/2))+'px');
+  ghost.style.setProperty('--fly-y',(10-rect.top)+'px');
   document.body.appendChild(ghost);
   requestAnimationFrame(()=>ghost.classList.add('is-flying'));
   ghost.addEventListener('animationend',()=>ghost.remove(),{once:true});
