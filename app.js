@@ -46,18 +46,32 @@ function search(){
  else filtered.sort((a,b)=>a.id-b.id);
  $("#resultTitle").textContent=(q?`"${input.value}" 검색 결과`:`${typeKo[selectedType]} 타입 포켓몬`);render();
 }
+let writingObserver;
 function setupWritingPractice(name){
  const area=$('#writingCells'),clearBtn=$('#clearWritingBtn');if(!area)return;area.innerHTML='';const resetters=[];
- [...name].forEach(ch=>{
-  const cell=document.createElement('div');cell.className='writing-cell';const canvas=document.createElement('canvas');canvas.className='writing-char';
-  const feedback=document.createElement('small');feedback.className='writing-feedback';feedback.textContent='천천히 따라 써 보세요';cell.append(canvas,feedback);area.appendChild(cell);
-  const ctx=canvas.getContext('2d');let drawing=false,last=null,distance=0,done=false,strokeCount=0,startedAt=0;
-  function paint(){const r=canvas.getBoundingClientRect(),dpr=devicePixelRatio||1;canvas.width=Math.max(1,Math.round(r.width*dpr));canvas.height=Math.max(1,Math.round(r.height*dpr));ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,r.width,r.height);ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='800 '+Math.min(76,r.height*.68)+'px system-ui,sans-serif';ctx.fillStyle='#e5e9f0';ctx.fillText(ch,r.width/2,r.height/2)}
-  function point(e){const r=canvas.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}}
-  canvas.onpointerdown=e=>{if(done)return;if(!startedAt)startedAt=Date.now();drawing=true;strokeCount++;last=point(e);canvas.setPointerCapture(e.pointerId)};
-  canvas.onpointermove=e=>{if(!drawing||done)return;const p=point(e);distance+=Math.hypot(p.x-last.x,p.y-last.y);ctx.beginPath();ctx.moveTo(last.x,last.y);ctx.lineTo(p.x,p.y);ctx.strokeStyle='#ef5350';ctx.lineWidth=7;ctx.lineCap='round';ctx.lineJoin='round';ctx.stroke();last=p;if(distance>=220&&strokeCount>=3&&Date.now()-startedAt>=2500){done=true;feedback.textContent='✓ 잘했어요!';feedback.classList.add('is-done');canvas.classList.add('is-done')}};
-  const checkDone=()=>{if(!done&&distance>=220&&strokeCount>=3&&startedAt&&Date.now()-startedAt>=2500){done=true;feedback.textContent='✓ 잘했어요!';feedback.classList.add('is-done');canvas.classList.add('is-done')}};const stop=()=>{drawing=false;last=null;const wait=Math.max(0,2500-(Date.now()-startedAt));if(!done&&startedAt)setTimeout(checkDone,wait)};canvas.onpointerup=stop;canvas.onpointercancel=stop;canvas.onlostpointercapture=stop;
-  resetters.push(()=>{distance=0;strokeCount=0;startedAt=0;done=false;feedback.textContent='천천히 따라 써 보세요';feedback.classList.remove('is-done');canvas.classList.remove('is-done');paint()});requestAnimationFrame(paint);
+ const chars=[...name].filter(ch=>ch.trim());
+ // 글자 수에 맞춰 칸 배치: 4글자까지 한 줄, 그 이상은 두 줄
+ area.style.setProperty('--cols',chars.length<=4?Math.max(chars.length,2):Math.ceil(chars.length/2));
+ writingObserver?.disconnect();
+ writingObserver=new ResizeObserver(entries=>entries.forEach(e=>e.target.redraw()));
+ chars.forEach(ch=>{
+  const cell=document.createElement('div');cell.className='writing-cell';const pad=document.createElement('div');pad.className='writing-pad';const canvas=document.createElement('canvas');canvas.className='writing-char';
+  const feedback=document.createElement('small');feedback.className='writing-feedback';feedback.textContent='천천히 따라 써 보세요';pad.appendChild(canvas);cell.append(pad,feedback);area.appendChild(cell);
+  const ctx=canvas.getContext('2d');let strokes=[],current=null,last=null,distance=0,done=false,startedAt=0,w=0,h=0;
+  // 획은 글자 중심 기준 비율로 저장해서, 화면을 돌려도 글자와 어긋나지 않게 함
+  const size=()=>Math.min(w,h);
+  const toStore=p=>({x:(p.x-w/2)/size(),y:(p.y-h/2)/size()});
+  const toView=p=>({x:p.x*size()+w/2,y:p.y*size()+h/2});
+  function line(a,b){ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.strokeStyle='#3182f6';ctx.lineWidth=Math.max(5,size()*.055);ctx.lineCap='round';ctx.lineJoin='round';ctx.stroke()}
+  canvas.redraw=()=>{w=canvas.clientWidth;h=canvas.clientHeight;if(!w||!h)return;const dpr=devicePixelRatio||1;canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='800 '+size()*.7+'px system-ui,sans-serif';ctx.fillStyle='#e5e8eb';ctx.fillText(ch,w/2,h/2);strokes.forEach(s=>s.slice(1).forEach((p,i)=>line(toView(s[i]),toView(p))))};
+  function point(e){const r=canvas.getBoundingClientRect();return{x:e.clientX-r.left-canvas.clientLeft,y:e.clientY-r.top-canvas.clientTop}}
+  const checkDone=()=>{if(!done&&startedAt&&distance>=Math.min(220,size()*1.7)&&strokes.length>=3&&Date.now()-startedAt>=2500){done=true;feedback.textContent='✓ 잘했어요!';feedback.classList.add('is-done');canvas.classList.add('is-done')}};
+  canvas.onpointerdown=e=>{if(done||current)return;if(!startedAt)startedAt=Date.now();last=point(e);current={id:e.pointerId,points:[toStore(last)]};strokes.push(current.points);canvas.setPointerCapture(e.pointerId)};
+  canvas.onpointermove=e=>{if(!current||e.pointerId!==current.id||done)return;const p=point(e);distance+=Math.hypot(p.x-last.x,p.y-last.y);line(last,p);current.points.push(toStore(p));last=p;checkDone()};
+  const stop=e=>{if(!current||e.pointerId!==current.id)return;current=null;if(!done)setTimeout(checkDone,Math.max(0,2500-(Date.now()-startedAt)))};
+  canvas.onpointerup=stop;canvas.onpointercancel=stop;canvas.onlostpointercapture=stop;
+  resetters.push(()=>{strokes=[];current=null;distance=0;startedAt=0;done=false;feedback.textContent='천천히 따라 써 보세요';feedback.classList.remove('is-done');canvas.classList.remove('is-done');canvas.redraw()});
+  writingObserver.observe(canvas);
  });clearBtn.onclick=()=>resetters.forEach(fn=>fn());
 }
 async function showDetail(p){
@@ -65,10 +79,10 @@ async function showDetail(p){
  dlg.showModal();box.innerHTML='<div class="empty"><b>포켓몬 정보를 불러오는 중...</b></div>';
  try{
   const data=await fetch(`${API}/pokemon/${p.id}`).then(r=>{if(!r.ok)throw Error();return r.json()});
-  const types=data.types.map(t=>typeKo[t.type.name]||t.type.name);
+  const types=data.types.map(t=>t.type.name);
   const abilities=data.abilities.map(a=>a.ability.name.replaceAll("-"," ")).join(", ");
   const image=data.sprites.other?.["official-artwork"]?.front_default||data.sprites.front_default;
-  box.innerHTML=`<div class="detail"><div class="detail-art"><img src="${image}" alt="${p.name}"></div><div class="detail-num">NO. ${String(p.id).padStart(4,"0")} · ${p.english}</div><h2>${p.name}</h2><div class="types">${types.map(t=>`<span class="type">${t}</span>`).join("")}</div><div class="stats"><div class="stat"><b>${(data.height/10).toFixed(1)}m</b><small>키</small></div><div class="stat"><b>${(data.weight/10).toFixed(1)}kg</b><small>몸무게</small></div><div class="stat"><b>${data.stats.reduce((s,x)=>s+x.base_stat,0)}</b><small>종족값 합계</small></div></div><div class="abilities">특성 · ${abilities}</div><section class="writing-practice"><div class="writing-heading"><div><b>이름 따라쓰기</b><small>글자마다 획을 나누어 천천히 써 보세요. 충분히 연습하면 완료돼요.</small></div><button type="button" id="clearWritingBtn">전체 지우기 ↻</button></div><div id="writingCells" class="writing-cells"></div></section></div>`;
+  box.innerHTML=`<div class="detail"><div class="detail-info"><div class="detail-art"><img src="${image}" alt="${p.name}"></div><div class="detail-num">NO. ${String(p.id).padStart(4,"0")} · ${p.english}</div><h2>${p.name}</h2><div class="types">${types.map(t=>`<span class="type type-${t}">${typeKo[t]||t}</span>`).join("")}</div><div class="stats"><div class="stat"><b>${(data.height/10).toFixed(1)}m</b><small>키</small></div><div class="stat"><b>${(data.weight/10).toFixed(1)}kg</b><small>몸무게</small></div><div class="stat"><b>${data.stats.reduce((s,x)=>s+x.base_stat,0)}</b><small>종족값 합계</small></div></div><div class="abilities">특성 · ${abilities}</div></div><section class="writing-practice"><div class="writing-heading"><div><b>이름 따라쓰기</b><small>글자마다 획을 나누어 천천히 써 보세요. 충분히 연습하면 완료돼요.</small></div><button type="button" id="clearWritingBtn">전체 지우기 ↻</button></div><div id="writingCells" class="writing-cells"></div></section></div>`;
   setupWritingPractice(p.name);
  }catch{box.innerHTML='<div class="empty"><b>상세 정보를 불러오지 못했습니다.</b><span>잠시 후 다시 시도해 주세요.</span></div>'}
 }
