@@ -32,7 +32,8 @@ function render(reset=true){
  if(!chunk.length&&shown===0){results.innerHTML='<div class="empty"><div class="empty-ball">⌕</div><b>검색 결과가 없습니다</b><span>다른 이름으로 검색해 보세요.</span></div>';return}
  chunk.forEach(p=>{
   const card=document.createElement("button");card.className="pokemon";
-  card.innerHTML=`<div class="art"><img loading="lazy" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${p.id}.png" alt="${p.name}" onerror="this.src='https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${p.id}.png'"></div><div class="number">NO. ${String(p.id).padStart(4,"0")}</div><div class="pname">${p.name}</div>`;
+  const cardTypes=Object.keys(typeKo).filter(t=>(typePokemonIds[t]||[]).includes(p.id));
+  card.innerHTML=`<div class="art"><img loading="lazy" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${p.id}.png" alt="${p.name}" onerror="this.src='https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${p.id}.png'"></div><div class="pokemon-info"><div class="number">NO. ${String(p.id).padStart(4,"0")}</div><div class="pokemon-name-box"><span class="info-label">포켓몬 이름</span><div class="pname">${p.name}</div></div><div class="pokemon-type-box"><span class="info-label">타입</span><div class="card-types">${cardTypes.map(t=>`<span class="type type-${t}">${typeKo[t]}</span>`).join("")||'<span class="type">정보 없음</span>'}</div></div></div>`;
   card.addEventListener("click",()=>showDetail(p));results.appendChild(card);
  });
  $("#resultCount").textContent=`${filtered.length.toLocaleString()}종`;
