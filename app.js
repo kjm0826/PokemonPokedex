@@ -122,7 +122,7 @@ function renderRecent(){
   btn.onclick=()=>{const p=all.find(x=>x.name===word);if(p){addRecent(word);showDetail(p)}};wrap.appendChild(btn)});
 }
 function markChips(){
- document.querySelectorAll("#typeChips button").forEach(x=>x.classList.toggle("active",x.dataset.type==="mega"?activeDex==="mega":x.dataset.type===selectedType));
+ document.querySelectorAll("#typeChips button").forEach(x=>x.classList.toggle("active",x.dataset.type==="mega"?activeDex==="mega":x.dataset.type==="all"?!selectedType&&activeDex==="normal":x.dataset.type===selectedType));
  document.querySelectorAll("#initialChips button").forEach(x=>x.classList.toggle("active",x.textContent===selectedInitial));
 }
 function markSortChips(){
@@ -154,14 +154,14 @@ async function loadMegaPokemon(){
 async function search(){
  const q=input.value.trim().toLocaleLowerCase("ko");
  if(activeDex==="mega"&&!megaLoaded){try{await loadMegaPokemon()}catch(e){statusEl.textContent="메가진화 목록을 불러오지 못했습니다.";return}}
- if(!q&&!selectedType&&!selectedInitial&&activeSort!=="recent"&&activeDex==="normal"){filtered=[];$("#resultTitle").textContent="포켓몬 검색";$("#resultCount").textContent="이름을 입력하거나 칩을 선택해 주세요.";results.innerHTML='<div class="empty"><div class="empty-ball">◎</div><b>포켓몬을 검색하거나 칩을 눌러 보세요</b><span>한글 이름 · 영문 이름 · 도감 번호 · ㄱㄴㄷ · 타입 검색</span></div>';return}
+ if(!all.length)return;
  const source=activeDex==='mega'?megaPokemon:all;
  filtered=source.filter(p=>(!q||p.name.toLocaleLowerCase("ko").includes(q)||p.english.includes(q)||String(p.id)===q||p.baseName?.toLocaleLowerCase("ko").includes(q))&&(!selectedType||(activeDex==="mega"?(p.types||[]).includes(selectedType):(typePokemonIds[selectedType]||[]).includes(p.id)))&&(!selectedInitial||initialOf(p.baseName||p.name)===selectedInitial));
  if(activeSort==="recent"){
   const recent=cacheGet(RECENT_KEY)||[];
   filtered.sort((a,b)=>{const ai=recent.indexOf(a.name),bi=recent.indexOf(b.name);return (ai<0?999:ai)-(bi<0?999:bi)||a.name.localeCompare(b.name,"ko")});
  }else filtered.sort((a,b)=>a.name.localeCompare(b.name,"ko"));
- $("#resultTitle").textContent=(activeDex==="mega"?"메가진화 · ":"")+(q?`"${input.value}" 검색 결과`:[selectedType&&`${typeKo[selectedType]} 타입`,selectedInitial&&`${selectedInitial} 시작`].filter(Boolean).join(" · ")+" 포켓몬");render();
+ $("#resultTitle").textContent=(activeDex==="mega"?"메가진화 · ":"")+(q?`"${input.value}" 검색 결과`:([selectedType&&`${typeKo[selectedType]} 타입`,selectedInitial&&`${selectedInitial} 시작`].filter(Boolean).join(" · ")||"전체")+" 포켓몬");render();
 }
 // 글씨 검사: 글자 모양과 쓴 획을 120x120 격자에서 비교
 // strokes: 칸 중심이 (0,0), 칸 한 변이 1인 좌표의 획 목록
@@ -245,6 +245,7 @@ async function showDetail(p){
 async function loadTypes(){
  const wrap=$('#typeChips');wrap.innerHTML='';const names=Object.keys(typeKo);
  await Promise.all(names.map(async key=>{try{const d=await fetch(API+'/type/'+key).then(r=>r.json());typePokemonIds[key]=d.pokemon.map(x=>Number(x.pokemon.url.match(/\/(\d+)\/?$/)?.[1])).filter(Boolean)}catch{typePokemonIds[key]=[]}}));
+ const allBtn=document.createElement('button');allBtn.type='button';allBtn.className='type-chip active';allBtn.textContent='전체';allBtn.dataset.type='all';allBtn.onclick=()=>{selectedType='';activeDex='normal';markChips();search()};wrap.appendChild(allBtn);
  names.forEach(key=>{const btn=document.createElement('button');btn.type='button';btn.className='type-chip';btn.textContent=typeKo[key];btn.dataset.type=key;btn.onclick=()=>{selectedType=selectedType===key?'':key;markChips();search()};wrap.appendChild(btn)});
  const megaBtn=document.createElement("button");megaBtn.type="button";megaBtn.className="type-chip";megaBtn.textContent="메가진화";megaBtn.dataset.type="mega";megaBtn.onclick=()=>{activeDex=activeDex==="mega"?"normal":"mega";selectedType="";markChips();search()};wrap.appendChild(megaBtn);
 }
@@ -265,4 +266,4 @@ window.addEventListener("appinstalled",()=>installBtn.classList.add("hidden"));
 installBtn.onclick=async()=>{if(!deferredInstall){installDialog.showModal();return}deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null};
 $("#closeInstall").onclick=()=>installDialog.close();
 if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(console.warn));
-getNames().then(()=>loadTypes()).then(()=>{if(input.value||selectedType||selectedInitial)search()}).catch(e=>{statusEl.textContent="데이터를 불러오지 못했습니다. 네트워크 연결을 확인해 주세요.";console.error(e)});
+getNames().then(()=>loadTypes()).then(()=>{markChips();search()}).catch(e=>{statusEl.textContent="데이터를 불러오지 못했습니다. 네트워크 연결을 확인해 주세요.";console.error(e)});
