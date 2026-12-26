@@ -45,16 +45,19 @@ function floodFill(d,mask,W,H,x,y,rgb){
  return true;
 }
 
-function setupColoring(root,url,name){
+function setupColoring(root,url,name,id){
+ const storeKey=`pokemon-color-${id}`;
  root.innerHTML=`<div class="color-stage"><div class="color-board"><canvas class="color-paint" width="${COLOR_SIZE}" height="${COLOR_SIZE}" aria-label="${name} 색칠 그림"></canvas><canvas class="color-lines" width="${COLOR_SIZE}" height="${COLOR_SIZE}"></canvas><p class="color-msg">밑그림을 만드는 중...</p></div></div>
  <div class="color-panel"><div class="swatches">${PALETTE.map(([n,c],i)=>`<button type="button" class="swatch${i===0?' active':''}" style="--s:${c}" data-color="${c}" aria-label="${n}"></button>`).join('')}</div>
- <div class="color-tools"><button type="button" data-tool="fill" class="active">칸 채우기</button><button type="button" data-tool="brush">붓</button><button type="button" data-tool="erase">지우개</button><button type="button" data-act="undo">되돌리기</button><button type="button" data-act="clear">전체 지우기</button></div></div>`;
+ <div class="color-tools"><button type="button" data-tool="fill" class="active">칸 채우기</button><button type="button" data-tool="brush">붓</button><button type="button" data-tool="erase">지우개</button><button type="button" data-act="undo">되돌리기</button><button type="button" data-act="clear">전체 지우기</button><button type="button" data-act="save">저장하기</button></div></div>`;
  const paint=root.querySelector('.color-paint'),lines=root.querySelector('.color-lines'),msg=root.querySelector('.color-msg');
  const ctx=paint.getContext('2d',{willReadFrequently:true});
  let color=PALETTE[0][1],tool='fill',mask=null,active=null,history=[];
  const snapshot=()=>{history.push(ctx.getImageData(0,0,COLOR_SIZE,COLOR_SIZE));if(history.length>12)history.shift()};
  const white=()=>{ctx.fillStyle='#fff';ctx.fillRect(0,0,COLOR_SIZE,COLOR_SIZE)};
  white();
+ // 저장해 둔 색칠이 있으면 이어서 칠하기
+ try{const saved=localStorage.getItem(storeKey);if(saved){const old=new Image();old.onload=()=>ctx.drawImage(old,0,0);old.src=saved}}catch{}
  const img=new Image();img.crossOrigin='anonymous';
  img.onload=()=>{try{
    const lx=lines.getContext('2d'),scale=Math.min(560/img.width,560/img.height),w=img.width*scale,h=img.height*scale;
@@ -79,4 +82,19 @@ function setupColoring(root,url,name){
  root.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>{tool=b.dataset.tool;choose('[data-tool]',b)});
  root.querySelector('[data-act=undo]').onclick=()=>{const last=history.pop();if(last)ctx.putImageData(last,0,0)};
  root.querySelector('[data-act=clear]').onclick=()=>{snapshot();white()};
+ // 저장: 앱 안에 기억 + 그림 파일로 내보내기
+ const saveBtn=root.querySelector('[data-act=save]');let timer;
+ const say=text=>{saveBtn.textContent=text;clearTimeout(timer);timer=setTimeout(()=>saveBtn.textContent='저장하기',2000)};
+ saveBtn.onclick=async()=>{if(!mask)return;
+  try{localStorage.setItem(storeKey,paint.toDataURL('image/png'))}catch(e){console.warn(e)}
+  const out=document.createElement('canvas');out.width=out.height=COLOR_SIZE;const o=out.getContext('2d');o.drawImage(paint,0,0);o.drawImage(lines,0,0);
+  o.fillStyle='#191f28';o.font='700 28px system-ui,sans-serif';o.fillText(name,20,40);
+  const blob=await new Promise(done=>out.toBlob(done,'image/png'));if(!blob)return say('저장 실패');
+  const fileName=`${name.replace(/[\\/:*?"<>|]/g,' ')}_색칠.png`;
+  // 아이폰·아이패드는 공유창의 "이미지 저장"이 사진 앱에 들어감
+  const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  const file=new File([blob],fileName,{type:'image/png'});
+  if(ios&&navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file]});say('✓ 저장했어요')}catch(e){if(e.name!=='AbortError')say('저장 실패')}return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fileName;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),10000);say('✓ 저장했어요');
+ };
 }
