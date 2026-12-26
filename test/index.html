@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f2f4f6">
+  <meta name="description" content="한글 이름으로 포켓몬을 검색하고 도감 정보를 확인하세요.">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <link rel="icon" href="./icons/pokeball.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="./style.css?v=26">
+  <title>[테스트] 포켓몬 도감</title>
+</head>
+<body>
+  <header class="top">
+    <div class="brand"><span class="ball">●</span><div><b>포켓몬 도감</b><small>Pokémon Search</small></div></div>
+    <div class="top-actions"><button id="tvSettingsBtn" class="settings-btn" type="button" aria-label="TV 연결 설정">TV 연결</button><button id="installBtn" class="install hidden">앱 설치</button></div>
+  </header>
+  <main>
+    <section class="hero">
+      <p class="eyebrow">POKÉDEX</p>
+      <h1>어떤 포켓몬을 <em>찾고 있나요?</em></h1>
+      <p class="sub">한글 이름 또는 도감 번호로 검색하세요.</p>
+      <div class="searchbox">
+        <span class="search-icon">⌕</span>
+        <input id="searchInput" type="search" placeholder="예: 피카츄, 25" autocomplete="off">
+        <button id="clearBtn" aria-label="검색어 지우기">×</button>
+      </div>
+      <div class="status" id="status">한글 이름 데이터를 불러오는 중...</div><div class="type-filter"><b>타입으로 찾기</b><div id="typeChips" class="type-chips"></div></div><div class="type-filter"><b>ㄱㄴㄷ으로 찾기</b><div id="initialChips" class="type-chips"></div></div>
+      <div id="recentBox" class="recent-box hidden"><div class="recent-head"><b>최근 작업 포켓몬</b><button type="button" id="recentClear">모두 지우기</button></div><div id="recentChips" class="type-chips"></div></div>
+    </section>
+    <section class="toolbar">
+      <div><b id="resultTitle">포켓몬 검색</b><small id="resultCount">이름을 입력해 주세요.</small></div>
+      <select id="sortSelect" aria-label="정렬">
+        <option value="id">도감 번호순</option>
+        <option value="name">이름순</option>
+      </select>
+    </section>
+    <section id="results" class="grid">
+      <div class="empty"><div class="empty-ball">◎</div><b>포켓몬을 검색해 보세요</b><span>한글 이름으로도 찾을 수 있어요.</span></div>
+    </section>
+    <div id="sentinel"></div>
+  </main>
+  <dialog id="detailDialog">
+    <button class="close" id="closeDialog" aria-label="닫기">×</button>
+    <div id="detailContent"></div>
+  </dialog>
+  <dialog id="tvSettingsDialog" class="settings-dialog"><h2>TV 연결 설정</h2><p>TV 화면의 QR 코드를 한 번 스캔하면 앱을 닫을 때까지 연결이 유지돼요.</p><div id="tvConnectionStatus" class="tv-connection-status">연결되지 않았어요.</div><div class="tv-settings-actions"><button id="tvConnectBtn" type="button">TV QR 스캔</button><button id="tvDisconnectBtn" type="button" class="secondary">연결 해제</button><button id="tvSettingsClose" type="button" class="secondary">닫기</button></div></dialog>
+  <dialog id="installDialog">
+    <h2>홈 화면에 앱 설치하기</h2>
+    <ol>
+      <li><b>크롬</b>: 오른쪽 위 ⋮ → <b>홈 화면에 추가</b> → 설치</li>
+      <li><b>삼성 인터넷</b>: 아래 ≡ → <b>현재 페이지 추가</b> → 홈 화면</li>
+      <li><b>아이폰 Safari</b>: 공유 → <b>홈 화면에 추가</b></li>
+    </ol>
+    <p>다른 앱 안에서 열린 화면(위에 ✕ 버튼이 있는 창)에서는 설치가 안 될 수 있어요. ⋮ 메뉴에서 크롬 등 다른 브라우저로 연 뒤 설치해 주세요.</p>
+    <button type="button" id="closeInstall">확인</button>
+  </dialog>
+  <footer>Data: PokéAPI · Pokémon names and artwork belong to their respective owners.</footer>
+  
+  <script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+  <script src="./tv-connect.js?v=2"></script>
+  <script src="./color.js?v=21"></script>
+  <script src="./app.js?v=16"></script>
+</body>
+</html>
