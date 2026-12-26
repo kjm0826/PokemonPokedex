@@ -321,25 +321,29 @@ body.tv-mirror .color-send-btn{display:none}
 }
 
 
-/* 원형 TV 전송 버튼: 색상표와 도구 아래 우측 패널의 마지막 */
+/* TV 전송: 도구 패널에 자연스럽게 어울리는 컴팩트 버튼 */
 .color-panel .color-send-btn{
-  position:sticky;top:auto;right:auto;bottom:0;z-index:8;
-  align-self:flex-end;flex:none;
-  width:84px;height:84px;min-height:84px;padding:8px;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
-  border:0;border-radius:50%;
-  background:radial-gradient(circle at 32% 24%,#5ca0ff 0%,#2878f0 48%,#1455c5 100%);
-  color:#fff;font-size:12px;font-weight:800;line-height:1.1;
-  box-shadow:0 7px 0 #1049a8,0 10px 20px #1769e855;
+  position:relative;top:auto;right:auto;bottom:auto;z-index:2;
+  align-self:stretch;flex:none;
+  width:100%;height:44px;min-height:44px;margin-top:4px;padding:0 10px;
+  display:flex;flex-direction:row;align-items:center;justify-content:center;gap:8px;
+  border:1px solid #dce8f8;border-radius:13px;
+  background:#edf4ff;color:#2864b7;
+  font-size:13px;font-weight:700;line-height:1;
+  box-shadow:0 1px 2px #1c4f8a0d;
   cursor:pointer;touch-action:manipulation;
+  transition:background .15s ease,transform .15s ease,border-color .15s ease;
 }
-.color-panel .color-send-btn span{font-size:27px;line-height:1}
-.color-panel .color-send-btn small{font-size:12px;font-weight:800}
-.color-panel .color-send-btn:active{transform:translateY(4px) scale(.96);box-shadow:0 3px 0 #1049a8,0 5px 12px #1769e844}
-.color-panel .color-send-btn:focus-visible{outline:3px solid #9cc5ff;outline-offset:4px}
+.color-panel .color-send-btn span{font-size:17px;line-height:1}
+.color-panel .color-send-btn small{font-size:13px;font-weight:700}
+.color-panel .color-send-btn:active{
+  transform:scale(.98);background:#e2edff;border-color:#c8dcfa;
+  box-shadow:none;
+}
+.color-panel .color-send-btn:focus-visible{outline:2px solid #8bb8f2;outline-offset:2px}
 body.tv-mirror .color-send-btn{display:none}
 @media (orientation:landscape) and (max-height:500px){
-  .color-panel .color-send-btn{width:68px;height:68px;min-height:68px}
-  .color-panel .color-send-btn span{font-size:22px}
-  .color-panel .color-send-btn small{font-size:10px}
+  .color-panel .color-send-btn{height:38px;min-height:38px;margin-top:2px}
+  .color-panel .color-send-btn span{font-size:15px}
+  .color-panel .color-send-btn small{font-size:11px}
 }
