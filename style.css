@@ -395,3 +395,18 @@ body.tv-mirror .color-send-btn{display:none}
 #worldColoring .color-stage{margin-top:0}
 #worldColoring .color-board{max-width:600px;margin:0 auto}
 @media(min-width:560px){.world-character-card{min-height:170px}}
+
+
+/* 공식 캐릭터 이미지 도감 카드 */
+.world-character-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:18px 0}
+.world-character-card{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-width:0;min-height:184px;padding:12px;border:1px solid #e4e9f1;border-radius:18px;background:#fff;color:#202938;text-align:center;cursor:pointer;box-shadow:0 3px 12px rgba(20,40,70,.05)}
+.world-character-card:active{transform:scale(.98);background:#f6f9ff}
+.world-character-number{align-self:flex-start;color:#8b96a8;font-size:10px;font-weight:800}
+.world-character-thumb{width:100%;height:112px;object-fit:contain;border-radius:10px;background:linear-gradient(45deg,#f7f8fa 25%,transparent 25%),linear-gradient(-45deg,#f7f8fa 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#f7f8fa 75%),linear-gradient(-45deg,transparent 75%,#f7f8fa 75%);background-size:16px 16px;background-position:0 0,0 8px,8px -8px,-8px 0}
+.world-character-card b{font-size:15px;font-weight:850}
+.world-character-card small{font-size:11px;color:#8792a3}
+.world-test-note a{color:#2563c8;text-decoration:underline}
+.world-color-detail .detail-info{padding-bottom:8px}
+.world-color-detail .practice{width:100%}
+#worldColoring .color-board{max-width:600px;margin:0 auto}
+@media(min-width:560px){.world-character-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.world-character-thumb{height:132px}}
