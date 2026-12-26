@@ -46,7 +46,7 @@
    const item=sprites.get(key);
    if(item){item.getAnimations().forEach(a=>a.cancel());item.remove();sprites.delete(key)}
    if(sprites.size===0){stage.classList.add('hidden');welcome.classList.remove('hidden')}
-  },60000);
+  },180000);
  }
  peer.on('open',function(){
   code.textContent=id;

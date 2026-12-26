@@ -13,7 +13,7 @@
  disconnectBtn.addEventListener('click',()=>{try{state.conn?.close();state.peer?.destroy()}catch{}state.conn=null;state.peer=null;render()});
  function connect(target){
   if(!window.Peer){alert('연결 모듈을 불러오지 못했어요.');return}
-  try{state.peer?.destroy()}catch{}state.peer=new Peer();connectBtn.disabled=true;connectBtn.textContent='연결 중...';
+  try{state.peer?.destroy()}catch{}state.peer=new Peer();connectBtn.disabled=true;connectBtn.textContent='연결 중...';status.textContent='TV에 연결하는 중...';
   state.peer.on('open',()=>{state.conn=state.peer.connect(String(target).trim(),{reliable:true});
    state.conn.on('open',()=>{connectBtn.disabled=false;render()});
    state.conn.on('close',()=>{state.conn=null;connectBtn.disabled=false;render()});
@@ -23,10 +23,12 @@
  }
  async function scan(){
   if(!window.jsQR){alert('QR 스캔 모듈을 불러오지 못했어요.');return}
+  // showModal() 팝업은 z-index와 상관없이 맨 위에 뜨므로, 스캔하는 동안에는 닫아 둠
+  dlg.close();
   const overlay=document.createElement('div');overlay.className='tv-scan-overlay';
   overlay.innerHTML='<div class="tv-scan-card"><b>TV 연결 QR 스캔</b><p>TV 화면의 QR 코드를 카메라에 비춰주세요.</p><video autoplay playsinline></video><small>카메라를 준비하고 있어요...</small><button type="button">닫기</button></div>';
   document.body.appendChild(overlay);const video=overlay.querySelector('video'),hint=overlay.querySelector('small');
-  let stream=null,raf=0,closed=false;const close=()=>{closed=true;cancelAnimationFrame(raf);stream?.getTracks().forEach(t=>t.stop());overlay.remove()};
+  let stream=null,raf=0,closed=false;const close=()=>{closed=true;cancelAnimationFrame(raf);stream?.getTracks().forEach(t=>t.stop());overlay.remove();render();if(!dlg.open)dlg.showModal()};
   overlay.querySelector('button').onclick=close;
   try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});
    if(closed){stream.getTracks().forEach(t=>t.stop());return}video.srcObject=stream;await video.play();

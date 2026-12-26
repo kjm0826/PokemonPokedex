@@ -12,7 +12,7 @@
 <link rel="manifest" href="./tv-manifest.webmanifest">
 <link rel="icon" href="./icons/pokeball.svg" type="image/svg+xml">
 <title>성도지방 · 포켓몬 색칠 TV</title>
-<link rel="stylesheet" href="./tv.css?v=7">
+<link rel="stylesheet" href="./tv.css?v=8">
 </head>
 <body>
 <main class="scene">
@@ -29,9 +29,16 @@
 <div id="status" class="status">연결 서버에 접속하고 있어요...</div>
 </section>
 <section class="pokemon-stage hidden" id="pokemonStage" aria-label="움직이는 포켓몬"></section>
+<nav class="music-bar" aria-label="배경 음악">
+<button type="button" data-music="orchestra" aria-pressed="false">🎻 클래식</button>
+<button type="button" data-music="piano" aria-pressed="false">🎹 피아노</button>
+<button type="button" data-music="off">⏹ 끄기</button>
+</nav>
+<div class="music-player hidden" id="musicPlayer"><div id="musicFrame"></div><a id="musicLink" target="_blank" rel="noopener">소리가 안 나면 YouTube에서 열기</a></div>
 <footer>POKÉMON JOHTO · COLORING TIME</footer>
 </main>
 <script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="./tv.js?v=7"></script>
+<script src="./tv.js?v=8"></script>
+<script src="./tv-music.js?v=1"></script>
 </body></html>
