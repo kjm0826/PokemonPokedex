@@ -367,9 +367,12 @@ body.tv-mirror .color-send-btn{display:none}
 
 
 /* 세계관 전환 상단 탭 - 테스트 버전 */
-.world-tabs{position:sticky;top:var(--h,58px);z-index:30;display:flex;gap:7px;padding:9px 16px;background:#f2f4f6ee;backdrop-filter:blur(14px);border-bottom:1px solid #e8ebef}
-.world-tab{flex:1;min-width:0;border:1px solid #e3e7ed;border-radius:12px;padding:10px 8px;background:#fff;color:#687386;font-size:13px;font-weight:750;white-space:nowrap;transition:background .15s,color .15s,border-color .15s}
-.world-tab.active{background:#246ee8;border-color:#246ee8;color:#fff;box-shadow:0 3px 9px #246ee82a}
+/* 상단 헤더 안에 세계관 이미지를 나란히 배치 */
+.world-tabs{position:static;z-index:auto;display:flex;align-items:center;justify-content:center;flex:1;min-width:0;gap:4px;margin:0 6px;padding:0;background:transparent;border:0}
+.world-tab{display:grid;place-items:center;flex:0 0 40px;width:40px;height:40px;min-width:40px;padding:3px;border:1px solid #e3e7ed;border-radius:12px;background:#fff;overflow:hidden;transition:background .15s,border-color .15s,box-shadow .15s}
+.world-tab img{display:block;width:32px;height:32px;object-fit:contain}
+.world-tab.active{background:#e8f3ff;border:2px solid #3182f6;box-shadow:0 2px 7px #246ee82a}
+@media(max-width:380px){.top{padding-left:10px;padding-right:10px}.brand{gap:5px}.brand b{font-size:15px}.ball{width:22px;height:22px;flex:none}.world-tabs{gap:3px;margin:0 4px}.world-tab{flex-basis:36px;width:36px;height:36px;min-width:36px}.world-tab img{width:29px;height:29px}.settings-btn{padding:7px 8px;font-size:12px}}
 .world-test-panel{min-height:calc(100dvh - 150px);padding:24px 18px 40px}
 .world-test-eyebrow{font-size:11px;font-weight:850;letter-spacing:.12em;color:#3176e8}
 .world-test-panel h1{margin:8px 0;font-size:27px;letter-spacing:-.04em}
