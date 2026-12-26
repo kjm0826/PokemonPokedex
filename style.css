@@ -453,3 +453,24 @@ body.tv-mirror .color-send-btn{display:none}
 .world-tab.tab-word.tab-tayo img{display:block!important;width:38px;height:38px;object-fit:contain;border-radius:5px}
 @media(max-width:380px){.world-tab.tab-word.tab-tayo img{width:32px;height:32px}.world-search-hero{padding:20px 16px}.world-search-hero h1{font-size:23px}}
 @media(orientation:landscape) and (min-width:560px){.world-search-hero{padding:16px 20px;margin-top:4px}.world-search-hero h1{font-size:23px}.world-search-hero>p:not(.world-test-eyebrow){margin:5px 0 10px}}
+
+
+/* 타요·고고다이노 캐릭터 목록: 모바일 3열, 넓은 화면 4열 */
+.world-layout .world-character-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.world-layout .world-character-card{min-height:132px;padding:7px;gap:5px}
+.world-layout .world-character-thumb{height:86px}
+.world-layout .world-character-card b{font-size:13px}
+.world-layout .world-character-card small{font-size:10px}
+@media(min-width:560px){
+ .world-layout .world-character-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+ .world-layout .world-character-card{min-height:172px;padding:10px}
+ .world-layout .world-character-thumb{height:120px}
+ .world-layout .world-character-card b{font-size:15px}
+}
+@media(max-width:380px){
+ .world-layout .world-character-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ .world-layout .world-character-card{min-height:116px;padding:5px}
+ .world-layout .world-character-thumb{height:72px}
+ .world-layout .world-character-card b{font-size:12px}
+ .world-layout .world-character-card small{font-size:9px}
+}
