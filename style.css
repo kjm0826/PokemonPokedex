@@ -436,7 +436,7 @@ body.tv-mirror .color-send-btn{display:none}
 .tab-pokeball:after{content:"";position:absolute;left:50%;top:50%;width:8px;height:8px;transform:translate(-50%,-50%);border:2px solid #263445;border-radius:50%;background:#fff}
 .world-tab.tab-word{display:flex;align-items:center;justify-content:center;overflow:visible}
 .tab-tayo span{font-size:17px;line-height:1;font-weight:1000;font-style:italic;letter-spacing:-.08em;color:#087bd4;text-shadow:1px 2px 0 #d8efff,-1px -1px 0 #fff}
-.tab-dino span{font-size:10px;line-height:.95;font-weight:1000;letter-spacing:-.04em;color:#278a48;text-shadow:1px 1px 0 #d9f4a6,-1px -1px 0 #fff}
+.tab-dino img{display:block!important;width:36px;height:36px;object-fit:contain;border-radius:5px}
 .world-tab.active .tab-tayo span{color:#075eae}
-.world-tab.active .tab-dino span{color:#176c35}
-@media(max-width:380px){.world-tab{flex-basis:52px;width:52px;min-width:52px}.tab-tayo span{font-size:15px}.tab-dino span{font-size:9px}}
+.world-tab.active .tab-dino img{transform:scale(1.04)}
+@media(max-width:380px){.world-tab{flex-basis:52px;width:52px;min-width:52px}.tab-tayo span{font-size:15px}.tab-dino img{width:32px;height:32px}}
