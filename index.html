@@ -9,7 +9,7 @@
   <link rel="apple-touch-icon" href="./icons/icon-192.png">
   <link rel="icon" href="./icons/pokeball.svg" type="image/svg+xml">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-  <link rel="stylesheet" href="./style.css?v=29">
+  <link rel="stylesheet" href="./style.css?v=30">
   <title>포켓몬 도감</title>
 </head>
 <body>
@@ -17,7 +17,13 @@
     <div class="brand"><span class="ball">●</span><div><b>포켓몬 도감</b><small>Pokémon Search</small></div></div>
     <div class="top-actions"><button id="tvSettingsBtn" class="settings-btn" type="button" aria-label="TV 연결 설정">TV 연결</button><button id="installBtn" class="install hidden">앱 설치</button></div>
   </header>
+  <nav class="world-tabs" aria-label="캐릭터 세계관 선택">
+    <button type="button" class="world-tab active" data-world="pokemon" aria-selected="true">포켓몬</button>
+    <button type="button" class="world-tab" data-world="tayo" aria-selected="false">타요</button>
+    <button type="button" class="world-tab" data-world="dino" aria-selected="false">고고 다이노</button>
+  </nav>
   <main>
+    <section id="worldTestPanel" class="world-test-panel hidden" aria-live="polite"></section>
     <section class="hero">
       <p class="eyebrow">POKÉDEX</p>
       <h1>어떤 포켓몬을 <em>찾고 있나요?</em></h1>
@@ -63,6 +69,6 @@
   <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
   <script src="./tv-connect.js?v=2"></script>
   <script src="./color.js?v=21"></script>
-  <script src="./app.js?v=15"></script>
+  <script src="./app.js?v=16"></script>
 </body>
 </html>
