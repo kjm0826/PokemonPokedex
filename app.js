@@ -33,7 +33,7 @@ function setupWorldTabs(){
  function openWorldColoring(url,name,world){
   const dlg=$("#detailDialog"),box=$("#detailContent");
   const id=world+"-"+name.replace(/[^a-zA-Z0-9가-힣]/g,"-");
-  box.innerHTML=`<div class="detail world-color-detail"><div class="detail-info"><div class="detail-num">${world==="tayo"?"TAYO WORLD":"GO GO DINO"} · OUTLINE TEST</div><h2>${name}</h2><div class="detail-genus">공식 캐릭터 이미지를 데생으로 변환했어요. 색칠해 보세요!</div></div><div class="practice"><section class="coloring" id="worldColoring"></section></div></div>`;
+  box.innerHTML=`<div class="detail world-color-detail"><div class="detail-info"><div class="detail-art"><img src="${url}" alt="${name}"></div><div class="detail-num">${world==="tayo"?"TAYO WORLD":"GO GO DINO"} · OUTLINE TEST</div><h2>${name}</h2><div class="detail-genus">공식 캐릭터 이미지를 데생으로 변환했어요. 색칠해 보세요!</div></div><div class="practice"><section class="coloring" id="worldColoring"></section></div></div>`;
   dlg.showModal();
   setupColoring($("#worldColoring"),url,name,id);
  }
