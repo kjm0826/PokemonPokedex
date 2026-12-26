@@ -67,7 +67,7 @@ function setupWorldTabs(){
    panel.querySelector("#worldRecentClear").onclick=()=>{writeRecent(world,[]);renderWorldCharacters(world)};
    renderWorldCharacters(world);
   }
-  document.querySelector(".brand b").textContent=world==="pokemon"?"포켓몬 도감":catalog?.title||"포켓몬 도감";
+  document.querySelector(".brand b").textContent=world==="pokemon"?"고고's 도감":catalog?.title||"고고's 도감";
   document.querySelector(".brand small").textContent=world==="pokemon"?"Pokémon Search":catalog?.tag||"";
  }
  tabs.forEach(t=>t.addEventListener("click",()=>select(t.dataset.world)));

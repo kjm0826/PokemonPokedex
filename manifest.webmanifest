@@ -1,6 +1,6 @@
 {
-  "name": "포켓몬 도감",
-  "short_name": "포켓몬 도감",
+  "name": "고고's 도감",
+  "short_name": "고고's 도감",
   "description": "한글 이름으로 포켓몬을 검색하는 도감",
   "id": "./",
   "start_url": "./",
