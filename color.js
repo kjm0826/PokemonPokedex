@@ -58,8 +58,10 @@ function setupColoring(root,url,name,id){
   const pixels=ctx.getImageData(0,0,COLOR_SIZE,COLOR_SIZE);
   // 흰 색칠판 바탕만 투명하게 만들고 원래 색칠판 크기와 비율은 유지합니다.
   for(let i=0;i<pixels.data.length;i+=4){
-   if(pixels.data[i]>248&&pixels.data[i+1]>248&&pixels.data[i+2]>248)pixels.data[i+3]=0;
-   else pixels.data[i+3]=255;
+   const red=pixels.data[i],green=pixels.data[i+1],blue=pixels.data[i+2];
+   // 흰색·연회색 바탕은 투명 처리하고, 색칠된 영역과 진한 윤곽선만 전송
+   const nearWhite=red>232&&green>232&&blue>232&&Math.max(red,green,blue)-Math.min(red,green,blue)<22;
+   pixels.data[i+3]=nearWhite?0:255;
   }
   fctx.putImageData(pixels,0,0);fctx.drawImage(lines,0,0);
   // 자동 크롭하지 않습니다. TV 화면의 기존 포켓몬 크기/배치를 그대로 유지합니다.
