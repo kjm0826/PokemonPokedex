@@ -18,9 +18,9 @@ function setupWorldTabs(){
    box.innerHTML=`<div class="detail world-color-detail"><div class="detail-info"><div class="detail-art world-art-pending"><span>🚌</span></div><div class="detail-num">${catalogs[world].tag} · ${item.group}</div><h2>${item.name}</h2><div class="detail-genus">캐릭터는 목록에 추가됐어요. 공식 색칠 도안 이미지를 준비하고 있어요.</div></div><div class="world-art-notice">이미지 준비가 끝나면 색칠하기와 TV 전송을 사용할 수 있어요.</div></div>`;
    dlg.showModal();return;
   }
-  box.innerHTML=`<div class="detail world-color-detail"><div class="detail-info"><div class="detail-art"><img src="${item.image}" alt="${item.name}"></div><div class="detail-num">${catalogs[world].tag} · ${item.group}</div><h2>${item.name}</h2><div class="detail-genus">공식 캐릭터 이미지로 만든 색칠 도안</div></div><div class="practice"><section class="coloring" id="worldColoring"></section></div></div>`;
+  box.innerHTML=`<div class="detail"><div class="detail-info"><div class="detail-art"><img src="${item.image}" alt="${item.name}"></div><div class="detail-num">${catalogs[world].tag}</div><h2>${item.name}</h2><div class="detail-genus">${item.group}</div></div>${practiceHtml()}</div>`;
   dlg.showModal();
-  setupColoring($("#worldColoring"),item.image,item.name,id);
+  setupWritingPractice(item.name,item.group);setupTabs(item.image,item.name,id);
  }
  const recentKey=world=>"recent-world-"+world+"-v2";
  const readRecent=world=>{try{return JSON.parse(localStorage.getItem(recentKey(world))||"[]")}catch{return[]}};
@@ -230,6 +230,7 @@ function setupTabs(image,name,id){
  // 팝업은 색칠하기부터 시작
  box.querySelector('[data-tab=color]').click();
 }
+const practiceHtml=()=>`<div class="practice"><div class="practice-tabs" role="tablist"><button type="button" role="tab" data-tab="write">따라쓰기</button><button type="button" role="tab" data-tab="color" class="active">색칠하기</button></div><section class="writing-practice hidden"><div class="writing-heading"><div><b>이름 따라쓰기</b><small>글자 전체를 선을 따라 써 주세요. 아래 문구를 누르면 그 칸만 지워져요.</small></div><button type="button" id="clearWritingBtn">전체 지우기 ↻</button></div><div id="writingCells" class="writing-cells"></div></section><section class="coloring" id="coloring"></section></div>`;
 async function showDetail(p){
  const dlg=$("#detailDialog"), box=$("#detailContent");
  dlg.showModal();box.innerHTML='<div class="empty"><b>포켓몬 정보를 불러오는 중...</b></div>';
@@ -238,7 +239,7 @@ async function showDetail(p){
   const types=data.types.map(t=>t.type.name);
   const abilities=data.abilities.map(a=>a.ability.name.replaceAll("-"," ")).join(", ");
   const image=data.sprites.other?.["official-artwork"]?.front_default||data.sprites.front_default;
-  box.innerHTML=`<div class="detail"><div class="detail-info"><div class="detail-art"><img src="${image}" alt="${p.name}"></div><div class="detail-num">NO. ${String(p.id).padStart(4,"0")} · ${p.english}</div><h2>${p.name}</h2><div class="detail-genus">${p.genus}</div><div class="types">${types.map(t=>`<span class="type type-${t}">${typeKo[t]||t}</span>`).join("")}</div><div class="stats"><div class="stat"><b>${(data.height/10).toFixed(1)}m</b><small>키</small></div><div class="stat"><b>${(data.weight/10).toFixed(1)}kg</b><small>몸무게</small></div><div class="stat"><b>${data.stats.reduce((s,x)=>s+x.base_stat,0)}</b><small>종족값 합계</small></div></div><div class="abilities">특성 · ${abilities}</div></div><div class="practice"><div class="practice-tabs" role="tablist"><button type="button" role="tab" data-tab="write">따라쓰기</button><button type="button" role="tab" data-tab="color" class="active">색칠하기</button></div><section class="writing-practice hidden"><div class="writing-heading"><div><b>이름 따라쓰기</b><small>글자 전체를 선을 따라 써 주세요. 아래 문구를 누르면 그 칸만 지워져요.</small></div><button type="button" id="clearWritingBtn">전체 지우기 ↻</button></div><div id="writingCells" class="writing-cells"></div></section><section class="coloring" id="coloring"></section></div></div>`;
+  box.innerHTML=`<div class="detail"><div class="detail-info"><div class="detail-art"><img src="${image}" alt="${p.name}"></div><div class="detail-num">NO. ${String(p.id).padStart(4,"0")} · ${p.english}</div><h2>${p.name}</h2><div class="detail-genus">${p.genus}</div><div class="types">${types.map(t=>`<span class="type type-${t}">${typeKo[t]||t}</span>`).join("")}</div><div class="stats"><div class="stat"><b>${(data.height/10).toFixed(1)}m</b><small>키</small></div><div class="stat"><b>${(data.weight/10).toFixed(1)}kg</b><small>몸무게</small></div><div class="stat"><b>${data.stats.reduce((s,x)=>s+x.base_stat,0)}</b><small>종족값 합계</small></div></div><div class="abilities">특성 · ${abilities}</div></div>${practiceHtml()}</div>`;
   setupWritingPractice(p.name,p.genus);setupTabs(image,p.name,p.id);
  }catch{box.innerHTML='<div class="empty"><b>상세 정보를 불러오지 못했습니다.</b><span>잠시 후 다시 시도해 주세요.</span></div>'}
 }

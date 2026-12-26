@@ -546,8 +546,4 @@ body.tv-mirror .color-send-btn{display:none}
   .top>.brand,.top>.top-actions{min-height:48px}
   .top .world-tabs{order:3;flex:0 0 100%;margin:0;padding:0;gap:8px}
 }
-/* 타요·다이노 색칠 화면(가로): 닫기 버튼이 색상표를 가리지 않게 왼쪽 그림 위로 */
-@media (orientation:landscape) and (min-width:560px){
-  #detailDialog:has(.world-color-detail) .close{right:auto;left:calc(env(safe-area-inset-left) + 16px)}
-}
 .color-tools .color-parent-tools summary::after{content:none}
