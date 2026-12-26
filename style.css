@@ -305,3 +305,17 @@ body.tv-mirror .color-send-btn{display:none}
   .recent-head{margin-bottom:3px}
   .recent-head b,.recent-head button{font-size:11px}
 }
+
+/* 색칠 화면 컴팩트 컨트롤 */
+@media (max-width:559px){
+  .coloring .color-send-btn{height:46px;font-size:16px;border-radius:14px}
+  .coloring .color-panel{gap:4px}
+  .coloring .color-tools button{padding:5px 2px}
+  .coloring .color-parent-tools{margin-top:0}
+  .coloring .color-parent-tools summary{padding:6px 12px}
+}
+@media (orientation:landscape) and (max-height:380px){
+  .coloring .swatches{grid-template-columns:repeat(5,1fr)}
+  .coloring .color-send-btn{height:40px;font-size:14px}
+  .coloring .color-parent-tools summary{padding:3px 12px}
+}
