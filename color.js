@@ -140,7 +140,8 @@ function setupColoring(root,url,name,id){
  window.addEventListener('pagehide',()=>{clearTimeout(autosaveTimer);try{localStorage.setItem(storeKey,paint.toDataURL('image/png'))}catch{}},{once:true});
  let color=PALETTE[0][1],tool='fill',mask=null,insideMask=null,active=null,history=[];
  const board=root.querySelector('.color-board');
- root.querySelector('[data-act=send-tv]').onclick=()=>{active=null;animateSend()};
+ const sendButton=root.querySelector('[data-act=send-tv]');
+ sendButton.onclick=()=>{active=null;sendButton.classList.remove('tap-feedback');void sendButton.offsetWidth;sendButton.classList.add('tap-feedback');clearTimeout(sendButton._tapTimer);sendButton._tapTimer=setTimeout(()=>sendButton.classList.remove('tap-feedback'),700);animateSend()};
  const snapshot=()=>{history.push(ctx.getImageData(0,0,COLOR_SIZE,COLOR_SIZE));if(history.length>12)history.shift()};
  const white=()=>{ctx.fillStyle='#fff';ctx.fillRect(0,0,COLOR_SIZE,COLOR_SIZE)};
  white();
