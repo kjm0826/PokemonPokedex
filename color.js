@@ -85,9 +85,9 @@ function floodFill(d,mask,inside,W,H,x,y,rgb){
 
 function setupColoring(root,url,name,id){
  const storeKey=`pokemon-color-${id}`;
- root.innerHTML=`<div class="color-stage"><button type="button" class="color-send-btn" data-act="send-tv">↑ TV로 전송</button><div class="color-board"><canvas class="color-paint" width="${COLOR_SIZE}" height="${COLOR_SIZE}" aria-label="${name} 색칠 그림"></canvas><canvas class="color-lines" width="${COLOR_SIZE}" height="${COLOR_SIZE}"></canvas><p class="color-msg">밑그림을 만드는 중...</p></div></div>
+ root.innerHTML=`<div class="color-stage"><div class="color-board"><canvas class="color-paint" width="${COLOR_SIZE}" height="${COLOR_SIZE}" aria-label="${name} 색칠 그림"></canvas><canvas class="color-lines" width="${COLOR_SIZE}" height="${COLOR_SIZE}"></canvas><p class="color-msg">밑그림을 만드는 중...</p></div></div>
  <div class="color-panel"><div class="swatches">${PALETTE.map(([n,c],i)=>`<button type="button" class="swatch${i===0?' active':''}" style="--s:${c}" data-color="${c}" aria-label="${n}"></button>`).join('')}</div>
- <div class="color-tools"><button type="button" data-tool="fill" class="active">칸 채우기</button><button type="button" data-tool="brush">붓</button><button type="button" data-tool="erase">지우개</button><button type="button" data-act="undo">되돌리기</button><button type="button" data-act="clear">전체 지우기</button></div><details class="color-parent-tools"><summary>보호자 메뉴</summary><button type="button" data-act="save">그림 파일로 내보내기</button></details></div>`;
+ <div class="color-tools"><button type="button" data-tool="fill" class="active">칸 채우기</button><button type="button" data-tool="brush">붓</button><button type="button" data-tool="erase">지우개</button><button type="button" data-act="undo">되돌리기</button><button type="button" data-act="clear">전체 지우기</button></div><details class="color-parent-tools"><summary>보호자 메뉴</summary><button type="button" data-act="save">그림 파일로 내보내기</button></details><button type="button" class="color-send-btn" data-act="send-tv"><span aria-hidden="true">➤</span><small>TV 전송</small></button></div>`;
  const paint=root.querySelector('.color-paint'),lines=root.querySelector('.color-lines'),msg=root.querySelector('.color-msg');
  const tvState=window.__pokemonTvState||(window.__pokemonTvState={peer:null,conn:null});
  const composeTvImage=()=>{
