@@ -71,3 +71,11 @@ html,body,#root,.scene{width:100vw;height:100vh;height:100dvh;min-height:100dvh;
  .pokemon-sprite img{height:calc(100% - 17px)}
  .sprite-name{font-size:10px;line-height:14px}
 }
+
+/* 포켓몬들이 성도지방 배경 위를 각자 천천히 돌아다니도록 */
+.pokemon-stage{display:block;position:absolute;inset:0;overflow:hidden;padding:0}
+.pokemon-sprite{position:absolute;left:0;top:0;width:clamp(52px,7.5vw,110px);height:clamp(62px,14vh,125px);display:flex;flex-direction:column;align-items:center;justify-content:center;will-change:transform;animation:none}
+.pokemon-sprite img{display:block;width:100%;height:calc(100% - 17px);object-fit:contain;filter:drop-shadow(0 4px 7px #49634a55)}
+.sprite-name{display:block;max-width:100%;margin:0;padding:2px 6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-radius:20px;background:#ffffffd9;color:#405d49;font-size:clamp(9px,.85vw,12px);line-height:15px;font-weight:800}
+.pokemon-sprite img.arriving{animation:tvPokemonArrive .72s cubic-bezier(.2,.8,.25,1) both}
+@media(max-aspect-ratio:1/1){.pokemon-sprite{width:clamp(48px,15vw,88px);height:clamp(58px,13vh,100px)}.sprite-name{font-size:9px;line-height:13px}}
