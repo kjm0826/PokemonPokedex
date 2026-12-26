@@ -319,3 +319,27 @@ body.tv-mirror .color-send-btn{display:none}
   .coloring .color-send-btn{height:40px;font-size:14px}
   .coloring .color-parent-tools summary{padding:3px 12px}
 }
+
+
+/* 원형 TV 전송 버튼: 색상표와 도구 아래 우측 패널의 마지막 */
+.color-panel .color-send-btn{
+  position:sticky;top:auto;right:auto;bottom:0;z-index:8;
+  align-self:flex-end;flex:none;
+  width:84px;height:84px;min-height:84px;padding:8px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  border:0;border-radius:50%;
+  background:radial-gradient(circle at 32% 24%,#5ca0ff 0%,#2878f0 48%,#1455c5 100%);
+  color:#fff;font-size:12px;font-weight:800;line-height:1.1;
+  box-shadow:0 7px 0 #1049a8,0 10px 20px #1769e855;
+  cursor:pointer;touch-action:manipulation;
+}
+.color-panel .color-send-btn span{font-size:27px;line-height:1}
+.color-panel .color-send-btn small{font-size:12px;font-weight:800}
+.color-panel .color-send-btn:active{transform:translateY(4px) scale(.96);box-shadow:0 3px 0 #1049a8,0 5px 12px #1769e844}
+.color-panel .color-send-btn:focus-visible{outline:3px solid #9cc5ff;outline-offset:4px}
+body.tv-mirror .color-send-btn{display:none}
+@media (orientation:landscape) and (max-height:500px){
+  .color-panel .color-send-btn{width:68px;height:68px;min-height:68px}
+  .color-panel .color-send-btn span{font-size:22px}
+  .color-panel .color-send-btn small{font-size:10px}
+}
