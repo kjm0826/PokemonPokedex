@@ -25,6 +25,7 @@
     sprite.append(img,label);stage.appendChild(sprite);sprites.set(key,sprite);
    }
    const img=sprite.querySelector('img');img.src=data.image;img.alt=data.name||'포켓몬';
+   img.classList.remove('arriving');void img.offsetWidth;img.classList.add('arriving');
    sprite.querySelector('.sprite-name').textContent=data.name||'포켓몬';
    welcome.classList.add('hidden');stage.classList.remove('hidden');
   });
