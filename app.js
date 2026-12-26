@@ -45,7 +45,8 @@ function setupWorldTabs(){
   const items=[...d.items];
   if(mode==="recent")items.sort((a,b)=>recent.indexOf(a[0])<0?1:recent.indexOf(b[0])<0?-1:recent.indexOf(a[0])-recent.indexOf(b[0]));
   else items.sort((a,b)=>a[0].localeCompare(b[0],"ko"));
-  const visible=mode==="recent"?items.filter(x=>recent.includes(x[0])):items;
+  const query=(panel.querySelector("#worldSearchInput")?.value||"").trim().toLocaleLowerCase("ko");
+   const visible=(mode==="recent"?items.filter(x=>recent.includes(x[0])):items).filter(x=>!query||x[0].toLocaleLowerCase("ko").includes(query));
   grid.innerHTML=visible.length?visible.map(([name,url],i)=>`<button type="button" class="world-character-card" data-image-url="${url}" data-character="${name}"><span class="world-character-number">0${i+1}</span><img class="world-character-thumb" src="${url}" alt="${name}" loading="lazy" referrerpolicy="no-referrer"><b>${name}</b><small>눌러서 데생 만들기</small></button>`).join(""):'<div class="world-menu-empty">아직 열어본 캐릭터가 없어요.</div>';
   panel.querySelectorAll(".world-side-menu button").forEach(b=>b.classList.toggle("active",b.dataset.mode===mode));
   grid.querySelectorAll(".world-character-card").forEach(card=>card.addEventListener("click",()=>{
@@ -61,7 +62,7 @@ function setupWorldTabs(){
   panel.classList.toggle("hidden",world==="pokemon");
   if(world!=="pokemon"){
    const d=content[world];
-   panel.innerHTML=`<div class="world-test-eyebrow">${d.tag} · OUTLINE TEST</div><h1>${d.title}</h1><p>공식 캐릭터 이미지를 불러왔어요. 캐릭터를 누르면 자동으로 외곽선을 추출해 색칠할 수 있습니다.</p><div class="world-layout"><aside class="world-side-menu" aria-label="캐릭터 정렬"><button type="button" data-mode="name" class="active">ㄱㄴㄷ<br><small>가나다순</small></button><button type="button" data-mode="recent">최근<br><small>최근 본 항목</small></button></aside><div class="world-character-grid"></div></div><div class="world-test-note"><b>이미지 출처</b><span>${d.source} · <a href="${d.sourceUrl}" target="_blank" rel="noopener">원본 페이지 열기</a><br>이미지를 누르면 기존 색칠 엔진이 배경을 제외하고 외곽선을 추출합니다. 외부 이미지 서버의 접근 정책에 따라 일부 이미지가 로드되지 않을 수 있습니다.</span></div>`;
+   panel.innerHTML=`<section class="world-search-hero"><p class="world-test-eyebrow">${d.tag} · CHARACTER SEARCH</p><h1>어떤 ${world==="tayo"?"타요 버스":"고고다이노"}를 <em>찾고 있나요?</em></h1><p>캐릭터 이름을 검색하거나 아래에서 골라보세요.</p><div class="searchbox world-searchbox"><span class="search-icon">⌕</span><input id="worldSearchInput" type="search" placeholder="${world==="tayo"?"예: 타요, 로기, 라니":"예: 토모, 핑, 렉스"}" autocomplete="off"><button type="button" id="worldSearchClear" aria-label="검색어 지우기">×</button></div></section><div class="world-layout"><aside class="world-side-menu" aria-label="캐릭터 정렬"><button type="button" data-mode="name" class="active">ㄱㄴㄷ<br><small>가나다순</small></button><button type="button" data-mode="recent">최근<br><small>최근 본 항목</small></button></aside><div class="world-character-grid"></div></div><div class="world-test-note"><b>이미지 출처</b><span>${d.source} · <a href="${d.sourceUrl}" target="_blank" rel="noopener">원본 페이지 열기</a><br>이미지를 누르면 기존 색칠 엔진이 배경을 제외하고 외곽선을 추출합니다. 외부 이미지 서버의 접근 정책에 따라 일부 이미지가 로드되지 않을 수 있습니다.</span></div>`;
    panel.querySelectorAll(".world-side-menu button").forEach(b=>b.addEventListener("click",()=>renderWorldCharacters(world,b.dataset.mode)));
    renderWorldCharacters(world,"name");
   }
