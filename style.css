@@ -440,3 +440,16 @@ body.tv-mirror .color-send-btn{display:none}
 .world-tab.active .tab-tayo span{color:#075eae}
 .world-tab.active .tab-dino img{transform:scale(1.04)}
 @media(max-width:380px){.world-tab{flex-basis:52px;width:52px;min-width:52px}.tab-tayo span{font-size:15px}.tab-dino img{width:32px;height:32px}}
+
+
+/* 타요·고고다이노 검색 화면을 포켓몬 검색 헤더와 동일한 형태로 */
+.world-search-hero{background:#fff;border-radius:24px;padding:24px 20px;margin:8px 0 18px}
+.world-search-hero .world-test-eyebrow{margin:0 0 6px}
+.world-search-hero h1{margin:0;font-size:26px;line-height:1.35;font-weight:750}
+.world-search-hero h1 em{font-style:normal;color:var(--blue)}
+.world-search-hero>p:not(.world-test-eyebrow){margin:8px 0 18px;font-size:15px;color:var(--g500)}
+.world-searchbox{margin-top:0}
+.world-searchbox input{min-width:0}
+.world-tab.tab-word.tab-tayo img{display:block!important;width:38px;height:38px;object-fit:contain;border-radius:5px}
+@media(max-width:380px){.world-tab.tab-word.tab-tayo img{width:32px;height:32px}.world-search-hero{padding:20px 16px}.world-search-hero h1{font-size:23px}}
+@media(orientation:landscape) and (min-width:560px){.world-search-hero{padding:16px 20px;margin-top:4px}.world-search-hero h1{font-size:23px}.world-search-hero>p:not(.world-test-eyebrow){margin:5px 0 10px}}
