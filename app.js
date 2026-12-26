@@ -43,7 +43,7 @@ function search(){
  filtered=all.filter(p=>(!q||p.name.toLocaleLowerCase("ko").includes(q)||p.english.includes(q)||String(p.id)===q)&&(!selectedType||(typePokemonIds[selectedType]||[]).includes(p.id)));
  if($("#sortSelect").value==="name")filtered.sort((a,b)=>a.name.localeCompare(b.name,"ko"));
  else filtered.sort((a,b)=>a.id-b.id);
- $("#resultTitle").textContent=`"${input.value}" 검색 결과`;render();
+ $("#resultTitle").textContent=(q?`"${input.value}" 검색 결과`:`${typeKo[selectedType]} 타입 포켓몬`);render();
 }
 function setupWritingPractice(name){
  const area=$('#writingCells'),clearBtn=$('#clearWritingBtn');if(!area)return;area.innerHTML='';const resetters=[];
@@ -54,7 +54,7 @@ function setupWritingPractice(name){
   function paint(){const r=canvas.getBoundingClientRect(),dpr=devicePixelRatio||1;canvas.width=Math.max(1,Math.round(r.width*dpr));canvas.height=Math.max(1,Math.round(r.height*dpr));ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,r.width,r.height);ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='800 '+Math.min(76,r.height*.68)+'px system-ui,sans-serif';ctx.fillStyle='#e5e9f0';ctx.fillText(ch,r.width/2,r.height/2)}
   function point(e){const r=canvas.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}}
   canvas.onpointerdown=e=>{if(done)return;drawing=true;last=point(e);canvas.setPointerCapture(e.pointerId)};
-  canvas.onpointermove=e=>{if(!drawing||done)return;const p=point(e);distance+=Math.hypot(p.x-last.x,p.y-last.y);ctx.beginPath();ctx.moveTo(last.x,last.y);ctx.lineTo(p.x,p.y);ctx.strokeStyle='#ef5350';ctx.lineWidth=7;ctx.lineCap='round';ctx.lineJoin='round';ctx.stroke();last=p;if(distance>95){done=true;feedback.textContent='✓ 잘했어요!';feedback.classList.add('is-done');canvas.classList.add('is-done')}};
+  canvas.onpointermove=e=>{if(!drawing||done)return;const p=point(e);distance+=Math.hypot(p.x-last.x,p.y-last.y);ctx.beginPath();ctx.moveTo(last.x,last.y);ctx.lineTo(p.x,p.y);ctx.strokeStyle='#ef5350';ctx.lineWidth=7;ctx.lineCap='round';ctx.lineJoin='round';ctx.stroke();last=p;if(distance>95){done=true;feedback.textContent='✓ 작성 완료!';feedback.classList.add('is-done');canvas.classList.add('is-done')}};
   const stop=()=>{drawing=false;last=null};canvas.onpointerup=stop;canvas.onpointercancel=stop;canvas.onlostpointercapture=stop;
   resetters.push(()=>{distance=0;done=false;feedback.textContent='따라 써 보세요';feedback.classList.remove('is-done');canvas.classList.remove('is-done');paint()});requestAnimationFrame(paint);
  });clearBtn.onclick=()=>resetters.forEach(fn=>fn());
