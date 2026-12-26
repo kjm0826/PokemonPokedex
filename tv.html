@@ -12,7 +12,7 @@
 <link rel="manifest" href="./tv-manifest.webmanifest">
 <link rel="icon" href="./icons/pokeball.svg" type="image/svg+xml">
 <title>성도지방 · 포켓몬 색칠 TV</title>
-<link rel="stylesheet" href="./tv.css?v=9">
+<link rel="stylesheet" href="./tv.css?v=10">
 </head>
 <body>
 <main class="scene">
@@ -36,6 +36,14 @@
 <button type="button" data-music="change" class="hidden">파일 바꾸기</button>
 <button type="button" data-music="off">⏹ 끄기</button>
 </nav>
+<nav class="map-bar" aria-label="배경 맵 선택">
+<button type="button" data-map="field" aria-pressed="true">🌿 들판</button>
+<button type="button" data-map="beach" aria-pressed="false">🌊 바다</button>
+<button type="button" data-map="mountain" aria-pressed="false">⛰️ 산</button>
+<button type="button" data-map="snow" aria-pressed="false">⛄ 눈밭</button>
+<button type="button" data-map="alaska" aria-pressed="false">🌌 알래스카</button>
+<button type="button" data-map="desert" aria-pressed="false">🏜️ 사막</button>
+</nav>
 <input type="file" id="musicFiles" accept="audio/*" multiple hidden>
 <div class="music-note" id="musicNote" aria-live="polite"></div>
 <footer>POKÉMON JOHTO · COLORING TIME</footer>
@@ -44,4 +52,5 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="./tv.js?v=8"></script>
 <script src="./tv-music.js?v=2"></script>
+<script src="./tv-map.js?v=1"></script>
 </body></html>

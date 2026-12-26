@@ -87,3 +87,12 @@ html,body,#root,.scene{width:100vw;height:100vh;height:100dvh;min-height:100dvh;
 .music-note{position:absolute;z-index:5;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));max-width:40vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;color:#3e6651;background:#ffffffd9;border-radius:999px;padding:4px 10px}
 .music-note:empty{display:none}
 .music-bar{flex-wrap:wrap;max-width:calc(100% - 24px)}
+
+/* 배경 맵 */
+.scene[data-map]:not([data-map="field"]){background-size:cover;background-position:center}
+.scene:not([data-map="field"]) .sky,.scene:not([data-map="field"]) .landscape{display:none}
+.scene:not([data-map="field"]) .welcome{background:#ffffffc4}
+.map-bar{position:absolute;z-index:5;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;max-width:48%}
+.map-bar button{border:0;border-radius:999px;padding:8px 13px;background:#ffffffb8;color:#3e6651;font-weight:800;font-size:13px;font-family:inherit;box-shadow:0 4px 14px #526b5530;backdrop-filter:blur(6px);cursor:pointer}
+.map-bar button[aria-pressed="true"]{background:#467c5b;color:#fff}
+.music-bar{max-width:48%}
