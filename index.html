@@ -38,10 +38,10 @@
     </section>
     <section class="toolbar">
       <div><b id="resultTitle">포켓몬 검색</b><small id="resultCount">이름을 입력해 주세요.</small></div>
-      <select id="sortSelect" aria-label="정렬">
-        <option value="id">도감 번호순</option>
-        <option value="name">이름순</option>
-      </select>
+      <div id="pokemonSortChips" class="pokemon-sort-tools" role="group" aria-label="포켓몬 정렬">
+        <button type="button" data-sort="name" class="active">가나다순</button>
+        <button type="button" data-sort="recent">최근 본 항목순</button>
+      </div>
     </section>
     <section id="results" class="grid">
       <div class="empty"><div class="empty-ball">◎</div><b>포켓몬을 검색해 보세요</b><span>한글 이름으로도 찾을 수 있어요.</span></div>
