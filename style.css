@@ -31,3 +31,50 @@ dialog{border-radius:27px;padding:24px;border:1px solid #fff;box-shadow:0 28px 9
 footer{color:#a5afbd;font-weight:500}
 @media(max-width:760px){main{padding:16px 16px 55px}.hero{padding:25px 0 23px}.grid{gap:12px}.art{height:145px}.pokemon{padding:10px;border-radius:18px}.pname{font-size:16px}.top{padding:0 16px}.type-chip{padding:8px 11px}.writing-char{height:136px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;scroll-behavior:auto!important}}
+
+
+/* Landscape-first layout: wider cards with name and type in distinct panels */
+@media (min-width:700px){
+  main{max-width:1440px;padding-left:28px;padding-right:28px}
+  .hero{display:grid;grid-template-columns:minmax(280px,.8fr) minmax(420px,1.2fr);column-gap:34px;align-items:center}
+  .hero .eyebrow,.hero h1,.hero .sub{grid-column:1}
+  .hero .searchbox,.hero .status,.hero .type-filter{grid-column:2}
+  .hero .searchbox{grid-row:1 / span 2;align-self:end;margin-top:12px}
+  .hero .status{margin-top:8px}
+  .hero .type-filter{align-self:start;margin-top:14px}
+  .grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+  .pokemon{display:grid;grid-template-columns:minmax(104px,42%) minmax(0,1fr);align-items:stretch;gap:13px;padding:13px}
+  .art{height:100%;min-height:150px;align-self:stretch}
+  .pokemon-info{display:flex;flex-direction:column;justify-content:center;min-width:0;gap:9px}
+  .number{margin:0}
+  .pokemon-name-box,.pokemon-type-box{padding:9px 10px;border-radius:12px;background:#f7f9fc;border:1px solid #edf1f6;min-width:0}
+  .pokemon-name-box{background:linear-gradient(180deg,#fff,#f7faff)}
+  .info-label{display:block;font-size:10px;font-weight:800;color:#9aa5b5;margin-bottom:4px}
+  .pname{font-size:clamp(15px,1.25vw,19px);margin:0;white-space:normal;overflow-wrap:anywhere}
+  .card-types{display:flex;flex-wrap:wrap;gap:5px}
+  .card-types .type{font-size:10px;padding:5px 8px;border-radius:8px}
+}
+@media (min-width:1100px){.grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media (min-width:1450px){.grid{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media (max-width:699px){
+  .pokemon-name-box,.pokemon-type-box{margin-top:6px}
+  .info-label{display:block;font-size:9px;font-weight:800;color:#9aa5b5;margin-bottom:3px}
+  .pname{margin-top:0}
+  .pokemon-type-box{padding:6px 7px;border-radius:10px;background:#f7f9fc;border:1px solid #edf1f6}
+  .card-types{display:flex;flex-wrap:wrap;gap:4px}
+  .card-types .type{font-size:9px;padding:4px 7px;border-radius:7px}
+}
+@media (orientation:landscape) and (max-height:600px){
+  .top{height:54px}
+  main{padding-top:12px;padding-bottom:32px}
+  .hero{padding:12px 0 16px}
+  .hero h1{font-size:clamp(24px,4vw,38px)}
+  .sub{margin:7px 0 12px}
+  .searchbox{height:48px}
+  .type-filter{margin-top:8px}
+  .type-chips{gap:5px}
+  .type-chip{padding:6px 9px;font-size:11px}
+  .toolbar{padding:13px 0 10px}
+  .grid{gap:10px}
+  .art{min-height:112px}
+}
