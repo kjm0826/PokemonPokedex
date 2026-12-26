@@ -1,9 +1,14 @@
 (function(){
- const code=document.getElementById('peerCode'),status=document.getElementById('status'),welcome=document.getElementById('welcome'),stage=document.getElementById('pokemonStage');
+ const code=document.getElementById('peerCode'),qr=document.getElementById('qrCode'),status=document.getElementById('status'),welcome=document.getElementById('welcome'),stage=document.getElementById('pokemonStage');
+ if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
  if(!window.Peer){status.textContent='연결 모듈을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.';return}
  const id='johto-'+Math.random().toString(36).slice(2,8),sprites=new Map();
  const peer=new Peer(id);
- peer.on('open',function(){code.textContent=id;status.textContent='태블릿에서 위 코드를 입력하면 그림이 전송돼요.'});
+ peer.on('open',function(){
+  code.textContent=id;
+  if(window.QRCode)new QRCode(qr,{text:id,width:196,height:196,colorDark:'#23372c',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});
+  status.textContent='앱에서 QR 코드를 스캔해 주세요.';
+ });
  peer.on('connection',function(conn){
   status.textContent='태블릿과 연결 중...';
   conn.on('open',function(){status.textContent='✓ 연결됐어요! 색칠한 포켓몬을 기다리는 중이에요.'});
@@ -23,7 +28,7 @@
    sprite.querySelector('.sprite-name').textContent=data.name||'포켓몬';
    welcome.classList.add('hidden');stage.classList.remove('hidden');
   });
-  conn.on('close',function(){status.textContent='연결이 끊어졌어요. 다시 연결할 수 있어요.'});
+  conn.on('close',function(){status.textContent='연결이 끊어졌어요. QR 코드를 다시 스캔할 수 있어요.'});
  });
  peer.on('error',function(e){status.textContent='연결 오류: '+e.type+' · 새로고침해 주세요.'});
 })();
