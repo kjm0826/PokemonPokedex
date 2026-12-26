@@ -198,3 +198,6 @@ dialog::backdrop{background:#00000066}
   .color-board{width:min(100cqw,100cqh)}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* TV 연결 버튼 */
+.color-tools [data-act=tv]{grid-column:1/-1;background:#e8f3ff;color:#1b64da;font-weight:800;border:1px solid #cfe3ff}
