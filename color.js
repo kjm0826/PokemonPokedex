@@ -55,19 +55,18 @@ function thinMask(src,W,H){
 
 // 뼈대 픽셀을 이어 2배 해상도에 가늘고 부드러운 선으로 그림
 function drawSmoothLines(canvas,mask){
- const W=COLOR_SIZE,scale=LINE_SIZE/COLOR_SIZE;
+ const W=COLOR_SIZE,H=COLOR_SIZE;
+ const source=document.createElement('canvas');source.width=W;source.height=H;
+ const sx=source.getContext('2d');
+ const pixels=sx.createImageData(W,H),d=pixels.data;
+ for(let i=0;i<mask.length;i++)if(mask[i]){
+  const p=i*4;d[p]=43;d[p+1]=47;d[p+2]=54;d[p+3]=255;
+ }
+ sx.putImageData(pixels,0,0);
  canvas.width=canvas.height=LINE_SIZE;
- const near=i=>{const list=[-1,1,-W,W].map(o=>i+o).filter(q=>mask[q]);
-  // 대각선은 직각으로 이어지는 길이 없을 때만 연결
-  for(const dy of [-W,W])for(const dx of [-1,1])if(mask[i+dy+dx]&&!mask[i+dy]&&!mask[i+dx])list.push(i+dy+dx);
-  return list};
- const links=new Map();for(let i=0;i<mask.length;i++)if(mask[i])links.set(i,near(i));
- let pos=new Map([...links.keys()].map(i=>[i,[i%W+.5,Math.floor(i/W)+.5]]));
- // 선 중간의 점만 이웃과 평균 내어 계단 모양을 없앰
- for(let pass=0;pass<3;pass++){const next=new Map(pos);links.forEach((n,i)=>{if(n.length!==2)return;const a=pos.get(n[0]),p=pos.get(i),b=pos.get(n[1]);next.set(i,[(a[0]+2*p[0]+b[0])/4,(a[1]+2*p[1]+b[1])/4])});pos=next}
- const x=canvas.getContext('2d');x.strokeStyle='#2b2f36';x.lineWidth=2.1*scale;x.lineCap=x.lineJoin='round';x.beginPath();
- links.forEach((n,i)=>n.forEach(q=>{if(q<i)return;const a=pos.get(i),b=pos.get(q);x.moveTo(a[0]*scale,a[1]*scale);x.lineTo(b[0]*scale,b[1]*scale)}));
- x.stroke();
+ const x=canvas.getContext('2d');x.clearRect(0,0,LINE_SIZE,LINE_SIZE);
+ x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';
+ x.drawImage(source,0,0,LINE_SIZE,LINE_SIZE);
 }
 
 // 누른 곳에서 선을 만날 때까지 색을 채움
@@ -171,7 +170,7 @@ function setupColoring(root,url,name,id){
      const nearPaper=r>242&&g>242&&b>242;
      insideMask[i]=a>12&&!nearPaper?1:0;
     }
-    mask=thinMask(lineMask(data.data,COLOR_SIZE,COLOR_SIZE),COLOR_SIZE,COLOR_SIZE);
+    mask=lineMask(data.data,COLOR_SIZE,COLOR_SIZE);
     drawSmoothLines(lines,mask);msg.remove();queueTvFrame();
    }catch(e){
     console.warn('색칠 밑그림 픽셀 처리 실패',e);
