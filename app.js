@@ -8,7 +8,7 @@ const typeKo={normal:"노말",fire:"불꽃",water:"물",electric:"전기",grass:
 function cacheGet(k){try{return JSON.parse(localStorage.getItem(k)||"null")}catch{return null}}
 function cacheSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}
 async function getNames(){
- const saved=cacheGet("ko-pokemon-index-v1");
+ const saved=cacheGet("ko-pokemon-index-v2");
  if(saved?.length){all=saved;statusEl.textContent=`한글 도감 ${all.length.toLocaleString()}종 준비 완료`;return}
  statusEl.textContent="한글 이름 목록을 가져오는 중...";
  const res=await fetch(NAMES_CSV); if(!res.ok) throw Error("한글 이름 데이터 요청 실패");
@@ -16,14 +16,16 @@ async function getNames(){
  const lines=csv.split(/\r?\n/); const map=new Map();
  for(let i=1;i<lines.length;i++){
    const c=lines[i].split(","); if(c.length<3||c[1]!=="3")continue;
-   const id=Number(c[0]), name=c.slice(2).join(",").replace(/^"|"$/g,"").replace(/""/g,'"');
-   if(id&&name)map.set(id,{id,name,english:"",url:`${API}/pokemon/${id}/`});
+   const clean=v=>v.replace(/^"|"$/g,"").replace(/""/g,'"').trim();
+   // CSV 열: 번호, 언어, 이름, 분류(예: 아기새포켓몬)
+   const id=Number(c[0]), name=clean(c[2]), genus=clean(c.slice(3).join(",")).replace(/\s*포켓몬$/," 포켓몬");
+   if(id&&name)map.set(id,{id,name,genus,english:"",url:`${API}/pokemon/${id}/`});
  }
  all=[...map.values()].sort((a,b)=>a.id-b.id);
  const list=await fetch(`${API}/pokemon-species?limit=2000`).then(r=>r.json());
  const byId=new Map(list.results.map(x=>[Number(x.url.match(/\/(\d+)\/?$/)?.[1]),x.name]));
  all.forEach(x=>x.english=byId.get(x.id)||"");
- cacheSet("ko-pokemon-index-v1",all);
+ cacheSet("ko-pokemon-index-v2",all);
  statusEl.textContent=`한글 도감 ${all.length.toLocaleString()}종 준비 완료`;
 }
 function render(reset=true){
@@ -33,7 +35,7 @@ function render(reset=true){
  chunk.forEach(p=>{
   const card=document.createElement("button");card.className="pokemon";
   const cardTypes=Object.keys(typeKo).filter(t=>(typePokemonIds[t]||[]).includes(p.id));
-  card.innerHTML=`<div class="art"><img loading="lazy" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${p.id}.png" alt="${p.name}" onerror="this.src='https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${p.id}.png'"></div><div class="pokemon-info"><div class="number">NO. ${String(p.id).padStart(4,"0")}</div><div class="pokemon-name-box"><span class="info-label">포켓몬 이름</span><div class="pname">${p.name}</div></div><div class="pokemon-type-box"><span class="info-label">타입</span><div class="card-types">${cardTypes.map(t=>`<span class="type type-${t}">${typeKo[t]}</span>`).join("")||'<span class="type">정보 없음</span>'}</div></div></div>`;
+  card.innerHTML=`<div class="art"><img loading="lazy" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${p.id}.png" alt="${p.name}" onerror="this.src='https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${p.id}.png'"></div><div class="pokemon-info"><div class="number">NO. ${String(p.id).padStart(4,"0")}</div><div class="pokemon-name-box"><span class="info-label">포켓몬 이름</span><div class="pname">${p.name}</div><div class="genus">${p.genus}</div></div><div class="pokemon-type-box"><span class="info-label">타입</span><div class="card-types">${cardTypes.map(t=>`<span class="type type-${t}">${typeKo[t]}</span>`).join("")||'<span class="type">정보 없음</span>'}</div></div></div>`;
   card.addEventListener("click",()=>showDetail(p));results.appendChild(card);
  });
  $("#resultCount").textContent=`${filtered.length.toLocaleString()}종`;
@@ -46,32 +48,64 @@ function search(){
  else filtered.sort((a,b)=>a.id-b.id);
  $("#resultTitle").textContent=(q?`"${input.value}" 검색 결과`:`${typeKo[selectedType]} 타입 포켓몬`);render();
 }
+// 글씨 검사: 글자 모양과 쓴 획을 120x120 격자에서 비교
+// strokes: 칸 중심이 (0,0), 칸 한 변이 1인 좌표의 획 목록
+const GLYPH_FONT=px=>'800 '+px+'px system-ui,sans-serif';
+function gradeWriting(ch,strokes){
+ const N=120,B=15;
+ const mask=draw=>{const c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d',{willReadFrequently:true});x.textAlign='center';x.textBaseline='middle';x.font=GLYPH_FONT(N*.7);x.lineCap=x.lineJoin='round';draw(x);const d=x.getImageData(0,0,N,N).data;return Uint8Array.from({length:N*N},(_,i)=>d[i*4+3]>127?1:0)};
+ const trace=(x,width)=>{x.lineWidth=width;strokes.forEach(s=>{x.beginPath();s.forEach((p,i)=>x[i?'lineTo':'moveTo']((p.x+.5)*N,(p.y+.5)*N));if(s.length===1)x.lineTo((s[0].x+.5)*N+.1,(s[0].y+.5)*N);x.stroke()})};
+ const glyph=mask(x=>x.fillText(ch,N/2,N/2));
+ const near=mask(x=>{x.fillText(ch,N/2,N/2);x.lineWidth=N*.11;x.strokeText(ch,N/2,N/2)});
+ const wide=mask(x=>trace(x,N*.13)), thin=mask(x=>trace(x,N*.045));
+ let total=0,hit=0,ink=0,inside=0;const blocks={};
+ for(let i=0;i<N*N;i++){
+  if(glyph[i]){total++;hit+=wide[i];const k=Math.floor(i/N/B)+'-'+Math.floor(i%N/B);const b=blocks[k]||(blocks[k]=[0,0]);b[0]++;b[1]+=wide[i]}
+  if(thin[i]){ink++;inside+=near[i]}
+ }
+ const coverage=total?hit/total:0, accuracy=ink?inside/ink:0;
+ // 작은 획 하나만 빠져도 통과하지 않도록 구역별로도 확인
+ const missing=Object.values(blocks).some(([n,h])=>n>=35&&h/n<.55);
+ return{coverage,accuracy,ok:coverage>=.88&&!missing&&accuracy>=.78};
+}
 let writingObserver;
-function setupWritingPractice(name){
+function setupWritingPractice(name,genus){
  const area=$('#writingCells'),clearBtn=$('#clearWritingBtn');if(!area)return;area.innerHTML='';const resetters=[];
- const chars=[...name].filter(ch=>ch.trim());
- // 글자 수에 맞춰 칸 배치: 4글자까지 한 줄, 그 이상은 두 줄
- area.style.setProperty('--cols',chars.length<=4?Math.max(chars.length,2):Math.ceil(chars.length/2));
+ // 이름과 분류를 따로 된 행에 배치
+ const groups=[['이름',name],['분류',genus]].map(([label,text])=>({label,chars:[...text].filter(ch=>ch.trim())})).filter(g=>g.chars.length);
+ const cols=Math.min(7,Math.max(5,...groups.map(g=>g.chars.length)));
+ area.style.setProperty('--cols',cols);
  writingObserver?.disconnect();
  writingObserver=new ResizeObserver(entries=>entries.forEach(e=>e.target.redraw()));
+ groups.forEach(({label,chars})=>{
+ const group=document.createElement('div');group.className='writing-group';group.style.setProperty('--lines',Math.ceil(chars.length/cols));
+ const title=document.createElement('span');title.className='writing-label';title.textContent=label;
+ const row=document.createElement('div');row.className='writing-row';group.append(title,row);area.appendChild(group);
  chars.forEach(ch=>{
   const cell=document.createElement('div');cell.className='writing-cell';const pad=document.createElement('div');pad.className='writing-pad';const canvas=document.createElement('canvas');canvas.className='writing-char';
-  const feedback=document.createElement('small');feedback.className='writing-feedback';feedback.textContent='천천히 따라 써 보세요';pad.appendChild(canvas);cell.append(pad,feedback);area.appendChild(cell);
-  const ctx=canvas.getContext('2d');let strokes=[],current=null,last=null,distance=0,done=false,startedAt=0,w=0,h=0;
+  const feedback=document.createElement('small');feedback.className='writing-feedback';feedback.textContent='따라 써 보세요';pad.appendChild(canvas);cell.append(pad,feedback);row.appendChild(cell);
+  const ctx=canvas.getContext('2d');let strokes=[],current=null,last=null,done=false,w=0,h=0;
   // 획은 글자 중심 기준 비율로 저장해서, 화면을 돌려도 글자와 어긋나지 않게 함
   const size=()=>Math.min(w,h);
   const toStore=p=>({x:(p.x-w/2)/size(),y:(p.y-h/2)/size()});
   const toView=p=>({x:p.x*size()+w/2,y:p.y*size()+h/2});
   function line(a,b){ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.strokeStyle='#3182f6';ctx.lineWidth=Math.max(5,size()*.055);ctx.lineCap='round';ctx.lineJoin='round';ctx.stroke()}
-  canvas.redraw=()=>{w=canvas.clientWidth;h=canvas.clientHeight;if(!w||!h)return;const dpr=devicePixelRatio||1;canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='800 '+size()*.7+'px system-ui,sans-serif';ctx.fillStyle='#e5e8eb';ctx.fillText(ch,w/2,h/2);strokes.forEach(s=>s.slice(1).forEach((p,i)=>line(toView(s[i]),toView(p))))};
+  canvas.redraw=()=>{w=canvas.clientWidth;h=canvas.clientHeight;if(!w||!h)return;const dpr=devicePixelRatio||1;canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);ctx.textAlign='center';ctx.textBaseline='middle';ctx.font=GLYPH_FONT(size()*.7);ctx.fillStyle='#e5e8eb';ctx.fillText(ch,w/2,h/2);strokes.forEach(s=>s.slice(1).forEach((p,i)=>line(toView(s[i]),toView(p))))};
   function point(e){const r=canvas.getBoundingClientRect();return{x:e.clientX-r.left-canvas.clientLeft,y:e.clientY-r.top-canvas.clientTop}}
-  const checkDone=()=>{if(!done&&startedAt&&distance>=Math.min(220,size()*1.7)&&strokes.length>=3&&Date.now()-startedAt>=2500){done=true;feedback.textContent='✓ 잘했어요!';feedback.classList.add('is-done');canvas.classList.add('is-done')}};
-  canvas.onpointerdown=e=>{if(done||current)return;if(!startedAt)startedAt=Date.now();last=point(e);current={id:e.pointerId,points:[toStore(last)]};strokes.push(current.points);canvas.setPointerCapture(e.pointerId)};
-  canvas.onpointermove=e=>{if(!current||e.pointerId!==current.id||done)return;const p=point(e);distance+=Math.hypot(p.x-last.x,p.y-last.y);line(last,p);current.points.push(toStore(p));last=p;checkDone()};
-  const stop=e=>{if(!current||e.pointerId!==current.id)return;current=null;if(!done)setTimeout(checkDone,Math.max(0,2500-(Date.now()-startedAt)))};
+  const show=(text,state)=>{feedback.textContent=text;feedback.classList.toggle('is-done',state==='done');feedback.classList.toggle('is-retry',state==='retry');canvas.classList.toggle('is-done',state==='done')};
+  const check=()=>{const r=gradeWriting(ch,strokes);
+   if(r.ok){done=true;show('✓ 잘했어요!','done')}
+   else if(r.accuracy<.78)show('↻ 다시 쓰기','retry');
+   else show('더 써요 '+Math.min(99,Math.round(r.coverage*100))+'%')};
+  canvas.onpointerdown=e=>{if(done||current)return;last=point(e);current={id:e.pointerId,points:[toStore(last)]};strokes.push(current.points);canvas.setPointerCapture(e.pointerId)};
+  canvas.onpointermove=e=>{if(!current||e.pointerId!==current.id||done)return;const p=point(e);line(last,p);current.points.push(toStore(p));last=p};
+  const stop=e=>{if(!current||e.pointerId!==current.id)return;current=null;if(!done)check()};
   canvas.onpointerup=stop;canvas.onpointercancel=stop;canvas.onlostpointercapture=stop;
-  resetters.push(()=>{strokes=[];current=null;distance=0;startedAt=0;done=false;feedback.textContent='천천히 따라 써 보세요';feedback.classList.remove('is-done');canvas.classList.remove('is-done');canvas.redraw()});
+  const reset=()=>{strokes=[];current=null;done=false;show('따라 써 보세요');canvas.redraw()};
+  // 글자 아래 문구를 누르면 그 칸만 지움
+  feedback.onclick=reset;resetters.push(reset);
   writingObserver.observe(canvas);
+ });
  });clearBtn.onclick=()=>resetters.forEach(fn=>fn());
 }
 async function showDetail(p){
@@ -82,8 +116,8 @@ async function showDetail(p){
   const types=data.types.map(t=>t.type.name);
   const abilities=data.abilities.map(a=>a.ability.name.replaceAll("-"," ")).join(", ");
   const image=data.sprites.other?.["official-artwork"]?.front_default||data.sprites.front_default;
-  box.innerHTML=`<div class="detail"><div class="detail-info"><div class="detail-art"><img src="${image}" alt="${p.name}"></div><div class="detail-num">NO. ${String(p.id).padStart(4,"0")} · ${p.english}</div><h2>${p.name}</h2><div class="types">${types.map(t=>`<span class="type type-${t}">${typeKo[t]||t}</span>`).join("")}</div><div class="stats"><div class="stat"><b>${(data.height/10).toFixed(1)}m</b><small>키</small></div><div class="stat"><b>${(data.weight/10).toFixed(1)}kg</b><small>몸무게</small></div><div class="stat"><b>${data.stats.reduce((s,x)=>s+x.base_stat,0)}</b><small>종족값 합계</small></div></div><div class="abilities">특성 · ${abilities}</div></div><section class="writing-practice"><div class="writing-heading"><div><b>이름 따라쓰기</b><small>글자마다 획을 나누어 천천히 써 보세요. 충분히 연습하면 완료돼요.</small></div><button type="button" id="clearWritingBtn">전체 지우기 ↻</button></div><div id="writingCells" class="writing-cells"></div></section></div>`;
-  setupWritingPractice(p.name);
+  box.innerHTML=`<div class="detail"><div class="detail-info"><div class="detail-art"><img src="${image}" alt="${p.name}"></div><div class="detail-num">NO. ${String(p.id).padStart(4,"0")} · ${p.english}</div><h2>${p.name}</h2><div class="detail-genus">${p.genus}</div><div class="types">${types.map(t=>`<span class="type type-${t}">${typeKo[t]||t}</span>`).join("")}</div><div class="stats"><div class="stat"><b>${(data.height/10).toFixed(1)}m</b><small>키</small></div><div class="stat"><b>${(data.weight/10).toFixed(1)}kg</b><small>몸무게</small></div><div class="stat"><b>${data.stats.reduce((s,x)=>s+x.base_stat,0)}</b><small>종족값 합계</small></div></div><div class="abilities">특성 · ${abilities}</div></div><section class="writing-practice"><div class="writing-heading"><div><b>이름 따라쓰기</b><small>글자 전체를 선을 따라 써 주세요. 아래 문구를 누르면 그 칸만 지워져요.</small></div><button type="button" id="clearWritingBtn">전체 지우기 ↻</button></div><div id="writingCells" class="writing-cells"></div></section></div>`;
+  setupWritingPractice(p.name,p.genus);
  }catch{box.innerHTML='<div class="empty"><b>상세 정보를 불러오지 못했습니다.</b><span>잠시 후 다시 시도해 주세요.</span></div>'}
 }
 async function loadTypes(){

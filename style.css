@@ -68,6 +68,8 @@ dialog::backdrop{background:#00000066}
 .detail-art img{width:100%;height:100%;object-fit:contain}
 .detail-num{font-size:13px;font-weight:600;color:var(--g500);text-transform:capitalize}
 .detail h2{margin:-6px 0 0;font-size:26px;font-weight:700}
+.detail-genus{margin-top:-6px;font-size:14px;font-weight:600;color:var(--g500)}
+.genus{margin-top:2px;font-size:12px;font-weight:600;color:var(--g500)}
 .types{display:flex;justify-content:center;gap:6px}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);background:var(--g50);border-radius:16px;padding:12px 4px}
 .stat b{display:block;font-size:16px;font-weight:700}.stat small{font-size:11px;color:var(--g500)}
@@ -77,13 +79,18 @@ dialog::backdrop{background:#00000066}
 .writing-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .writing-heading b{display:block;font-size:17px;font-weight:700}.writing-heading small{display:block;font-size:12px;color:var(--g500);margin-top:3px;word-break:keep-all}
 .writing-heading button{flex:none;border:0;border-radius:10px;background:#fff;color:var(--g600);padding:9px 12px;font-size:13px;font-weight:600}
-.writing-cells{display:grid;grid-template-columns:repeat(var(--cols,3),minmax(0,1fr));gap:8px}
+.writing-cells{display:flex;flex-direction:column;gap:12px}
+.writing-group{display:flex;flex-direction:column;gap:6px;min-width:0}
+.writing-label{flex:none;align-self:flex-start;font-size:12px;font-weight:700;color:#1b64da;background:var(--blue-weak);border-radius:7px;padding:3px 9px}
+.writing-row{display:grid;grid-template-columns:repeat(var(--cols,5),minmax(0,1fr));gap:8px}
 .writing-cell{display:flex;flex-direction:column;min-width:0;min-height:0;text-align:center}
 .writing-pad{position:relative;aspect-ratio:1}
 .writing-char{position:absolute;inset:0;width:100%;height:100%;background:#fff;border:2px solid transparent;border-radius:16px;touch-action:none;cursor:crosshair}
 .writing-char.is-done{border-color:var(--green)}
 .writing-feedback{flex:none;min-height:18px;margin-top:4px;font-size:11px;font-weight:600;color:var(--g500);word-break:keep-all}
 .writing-feedback.is-done{color:var(--green)}
+.writing-feedback{cursor:pointer}
+.writing-feedback.is-retry{color:#f04452}
 
 /* ───── 가로모드: 왼쪽 검색 + 오른쪽 도감 ───── */
 @media (orientation:landscape) and (min-width:560px){
@@ -95,13 +102,15 @@ dialog::backdrop{background:#00000066}
   /* 팝업: 왼쪽 정보 + 오른쪽 따라쓰기 */
   dialog{width:calc(100% - 24px - env(safe-area-inset-left) - env(safe-area-inset-right));max-width:1040px;height:calc(100vh - 20px);height:calc(100dvh - 20px);max-height:640px;margin:auto;border-radius:24px}
   #detailContent{flex:1;padding:14px}
-  .detail{height:100%;display:grid;grid-template-columns:minmax(190px,34%) minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:14px}
+  .detail{height:100%;display:grid;grid-template-columns:minmax(170px,28%) minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:14px}
   .detail-info{overflow:auto;min-height:0}
   .detail-info>*{flex:none}
   .detail-info>.detail-art{flex:1 1 0;min-height:48px;height:auto}
   .writing-practice{min-height:0}
   .writing-heading{padding-right:40px}
-  .writing-cells{flex:1;min-height:0;grid-auto-rows:minmax(0,1fr)}
+  .writing-cells{flex:1;min-height:0}
+  .writing-group{flex:var(--lines,1) 1 0;min-height:0;justify-content:center}
+  .writing-row{flex:0 1 auto;min-height:0;grid-auto-rows:minmax(0,1fr)}
   /* 남는 공간 안에서 쓰기 칸은 항상 정사각형 */
   .writing-cell{justify-content:center}
   .writing-pad{flex:0 1 auto;width:100%;min-height:0;container-type:size}
@@ -122,7 +131,30 @@ dialog::backdrop{background:#00000066}
   #detailContent{padding:10px}
   .detail{gap:10px}.detail-info{gap:5px}.detail-art{padding:4px}
   .detail h2{font-size:20px;margin-top:-4px}.detail-num{font-size:11px}.stats{padding:6px 2px}.stat b{font-size:13px}.abilities{font-size:11px}
-  .writing-practice{padding:10px;gap:8px}.writing-heading b{font-size:15px}.writing-heading small{display:none}
+  .writing-practice{padding:10px;gap:6px}.writing-cells{gap:6px}.writing-group{gap:3px}.writing-label{font-size:10px;padding:1px 7px}.writing-row{gap:6px}.writing-feedback{font-size:10px;min-height:14px;margin-top:2px}.writing-heading b{font-size:15px}.writing-heading small{display:none}
   .close{top:21px;right:19px;width:34px;height:34px}
 }
+/* ───── 입체감: 부드러운 그림자 + 눌리는 버튼 ───── */
+:root{--raise:0 1px 2px #17233d14,0 8px 20px #17233d17,inset 0 1px 0 #fff;--key:0 3px 0 #d5dbe3,0 5px 10px #17233d17,inset 0 1px 0 #fff}
+body{background:linear-gradient(180deg,#f4f7fb,#e9edf3)}
+.hero,.pokemon{background:linear-gradient(180deg,#fff,#fbfcfe);box-shadow:var(--raise)}
+.pokemon{border:1px solid #fff;transition:transform .15s,box-shadow .15s}
+@media(hover:hover){.pokemon:hover{transform:translateY(-4px);box-shadow:0 4px 8px #17233d14,0 18px 32px #17233d24}}
+.pokemon:active{transform:translateY(1px) scale(.98);box-shadow:0 2px 5px #17233d1f}
+.art,.detail-art{background:radial-gradient(ellipse at 50% 85%,#dde6f2,#f1f5fa 55%,#fafcff);box-shadow:inset 0 2px 8px #17233d14}
+.art img,.detail-art img{filter:drop-shadow(0 8px 6px #17233d3d)}
+.searchbox{box-shadow:inset 0 2px 5px #17233d14}
+.type-chip,.toolbar select,.writing-heading button,.close,.install{background:linear-gradient(180deg,#fff,#f3f5f8);box-shadow:var(--key);transition:transform .1s,box-shadow .1s}
+.type-chip.active{background:linear-gradient(180deg,#4d97ff,#2b7bf0);box-shadow:0 3px 0 #1b5fc4,0 6px 12px #3182f647,inset 0 1px 0 #ffffff59}
+.type-chip:active,.writing-heading button:active{transform:translateY(3px);box-shadow:0 0 0 #d5dbe3}
+.type{box-shadow:0 2px 0 color-mix(in srgb,var(--c,#8b95a1) 28%,#fff)}
+.stats{background:linear-gradient(180deg,#fff,#f6f8fb);box-shadow:var(--raise)}
+dialog{box-shadow:0 24px 60px #0b142666,0 4px 14px #0b14262e}
+.writing-practice{background:linear-gradient(180deg,#eef2f7,#e8ecf2);box-shadow:inset 0 2px 6px #17233d12}
+.writing-char{background:linear-gradient(180deg,#fff,#fdfeff);border-color:#fff;box-shadow:0 4px 0 #cfd6e0,0 8px 14px #17233d1f}
+.writing-char.is-done{border-color:var(--green);box-shadow:0 4px 0 #028a57,0 8px 14px #03b26c38}
+
+/* 세로모드: 손가락으로 쓰기 좋게 한 줄에 4칸 */
+@media (orientation:portrait){.writing-row{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
