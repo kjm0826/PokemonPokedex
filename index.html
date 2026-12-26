@@ -15,7 +15,7 @@
 <body>
   <header class="top">
     <div class="brand"><span class="ball">●</span><div><b>포켓몬 도감</b><small>Pokémon Search</small></div></div>
-    <button id="installBtn" class="install hidden">앱 설치</button>
+    <div class="top-actions"><button id="tvSettingsBtn" class="settings-btn" type="button" aria-label="TV 연결 설정">TV 연결</button><button id="installBtn" class="install hidden">앱 설치</button></div>
   </header>
   <main>
     <section class="hero">
@@ -45,6 +45,7 @@
     <button class="close" id="closeDialog" aria-label="닫기">×</button>
     <div id="detailContent"></div>
   </dialog>
+  <dialog id="tvSettingsDialog" class="settings-dialog"><h2>TV 연결 설정</h2><p>TV 화면의 QR 코드를 한 번 스캔하면 앱을 닫을 때까지 연결이 유지돼요.</p><div id="tvConnectionStatus" class="tv-connection-status">연결되지 않았어요.</div><div class="tv-settings-actions"><button id="tvConnectBtn" type="button">TV QR 스캔</button><button id="tvDisconnectBtn" type="button" class="secondary">연결 해제</button><button id="tvSettingsClose" type="button" class="secondary">닫기</button></div></dialog>
   <dialog id="installDialog">
     <h2>홈 화면에 앱 설치하기</h2>
     <ol>
@@ -58,7 +59,8 @@
   <footer>Data: PokéAPI · Pokémon names and artwork belong to their respective owners.</footer>
   
   <script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>\n  <script src="./color.js?v=10"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>\n  <script src="./tv-connect.js?v=1"></script>
+  <script src="./color.js?v=11"></script>
   <script src="./app.js?v=12"></script>
 </body>
 </html>
