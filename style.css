@@ -489,3 +489,34 @@ body.tv-mirror .color-send-btn{display:none}
 @media(min-width:560px){.world-group-filter button{font-size:13px;padding:9px 14px}}
 
 .world-character-sprite{display:block;background-image:var(--sprite-url);background-repeat:no-repeat;background-size:500% 300%;background-position:calc(var(--sprite-x) * 25%) calc(var(--sprite-y) * 50%);background-color:#f7f8fa;border-radius:10px;}
+
+
+/* 타요·고고다이노 목록을 포켓몬 결과 영역과 같은 전체 폭으로 표시 */
+#worldTestPanel{grid-column:1/-1;min-width:0;width:100%}
+.world-search-hero{width:100%;min-width:0}
+.world-layout{display:block;width:100%;min-width:0;margin:14px 0 0}
+.world-sort-tools{display:flex;justify-content:flex-end;gap:7px;margin:0 0 10px}
+.world-sort-tools button{border:0;border-radius:10px;padding:8px 12px;background:#fff;color:var(--g600);font-size:12px;font-weight:750}
+.world-sort-tools button.active{background:var(--blue-weak);color:#1b64da}
+.world-layout .world-character-grid{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(136px,1fr);gap:9px;align-content:start;margin:0}
+.world-layout .world-character-card{width:100%;height:100%;min-width:0;min-height:136px;padding:7px;gap:5px;border-radius:16px}
+.world-layout .world-character-number{font-size:9px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.world-layout .world-character-thumb{width:100%;height:auto;aspect-ratio:4/3;min-height:0;max-height:112px;object-fit:contain}
+.world-layout .world-character-card b{font-size:13px;line-height:1.2}
+.world-layout .world-character-card small{font-size:10px;line-height:1.2}
+@media(orientation:landscape) and (min-width:560px){
+ #worldTestPanel{grid-column:1/-1}
+ .world-search-hero{padding:16px 20px;margin:4px 0 12px}
+ .world-search-hero h1{font-size:23px}
+ .world-search-hero>p:not(.world-test-eyebrow){margin:5px 0 10px}
+ .world-layout .world-character-grid{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(120px,1fr);gap:8px}
+ .world-layout .world-character-card{min-height:120px;padding:6px}
+ .world-layout .world-character-thumb{max-height:86px}
+}
+@media(max-width:380px){
+ .world-layout .world-character-grid{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(124px,1fr);gap:7px}
+ .world-layout .world-character-card{min-height:124px;padding:5px}
+ .world-layout .world-character-thumb{max-height:78px}
+ .world-layout .world-character-card b{font-size:12px}
+ .world-layout .world-character-card small{font-size:9px}
+}
