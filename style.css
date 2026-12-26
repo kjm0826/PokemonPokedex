@@ -526,3 +526,6 @@ body.tv-mirror .color-send-btn{display:none}
 .pokemon-sort-tools button{border:0;border-radius:999px;padding:8px 13px;background:var(--g100);color:var(--g600);font-size:12px;font-weight:750;white-space:nowrap}
 .pokemon-sort-tools button.active{background:var(--blue);color:#fff;box-shadow:0 2px 7px #1b64da2b}
 @media(max-width:420px){.toolbar{align-items:flex-start;gap:8px}.pokemon-sort-tools{gap:5px}.pokemon-sort-tools button{padding:7px 10px;font-size:11px}}
+
+.pokemon-mode-tools{display:flex;gap:6px;margin-left:auto}.pokemon-mode-tools button{border:0;border-radius:999px;background:#fff;color:var(--g600);padding:9px 13px;font-size:13px;font-weight:700;white-space:nowrap}.pokemon-mode-tools button.active{background:#253858;color:#fff}.toolbar{flex-wrap:wrap}.pokemon-sort-tools{display:flex;gap:6px}.pokemon-sort-tools button{border:0;border-radius:999px;background:#fff;color:var(--g600);padding:8px 11px;font-size:12px;font-weight:600;white-space:nowrap}.pokemon-sort-tools button.active{background:var(--blue-weak);color:#1b64da}
+@media(max-width:520px){.toolbar{align-items:flex-start}.pokemon-mode-tools{order:2;margin-left:0}.pokemon-sort-tools{order:3;width:100%}}
