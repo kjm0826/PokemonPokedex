@@ -219,3 +219,18 @@ body.tv-mirror .color-tools button{font-size:clamp(14px,1.3vw,20px);padding:14px
 body.tv-mirror .color-tools [data-act=tv-mirror]{grid-column:1/-1}
 body.tv-mirror .color-msg{font-size:20px}
 @media(max-aspect-ratio:1/1){body.tv-mirror .coloring{flex-direction:column;align-items:center}body.tv-mirror .color-board{width:min(62vh,80vw);height:min(62vh,80vw)}body.tv-mirror .color-panel{width:100%;gap:10px}body.tv-mirror .swatches{grid-template-columns:repeat(8,minmax(0,1fr))}body.tv-mirror .swatch{max-height:none}body.tv-mirror .color-tools{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+
+/* TV 전송: 아이가 알아보기 쉬운 그림 버튼 + 위로 밀기 애니메이션 */
+.color-stage{position:relative}
+.send-tv-fab{position:absolute;right:12px;bottom:12px;z-index:4;display:flex;align-items:center;gap:7px;border:0;border-radius:999px;padding:11px 15px;background:linear-gradient(135deg,#3182f6,#1762d5);color:#fff;font-size:13px;font-weight:800;box-shadow:0 7px 18px #1762d544;touch-action:manipulation}
+.send-tv-fab svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.send-tv-fab.sent{background:linear-gradient(135deg,#03b26c,#07945d);transform:scale(1.04)}
+.send-tv-fab.need-connect{background:#475467}
+.send-tv-hint{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);z-index:3;padding:7px 11px;border-radius:999px;background:#191f28c9;color:#fff;font-size:11px;font-weight:700;white-space:nowrap;pointer-events:none;animation:sendHintPulse 2s ease-in-out infinite}
+.send-tv-fab~.send-tv-hint{bottom:58px}
+@keyframes sendHintPulse{0%,100%{opacity:.72}50%{opacity:1}}
+.pokemon-send-flight{position:fixed;z-index:100000;pointer-events:none;object-fit:contain;border-radius:16px;filter:drop-shadow(0 12px 18px #1b64da55);transition:none}
+.pokemon-send-flight.is-flying{animation:pokemonFlyToTv .72s cubic-bezier(.2,.75,.25,1) forwards}
+@keyframes pokemonFlyToTv{0%{opacity:1;transform:translate3d(0,0,0) scale(1) rotate(0)}35%{opacity:1;transform:translate3d(0,-18vh,0) scale(.82) rotate(-5deg)}100%{opacity:0;transform:translate3d(8vw,-78vh,0) scale(.22) rotate(10deg)}}
+@media(prefers-reduced-motion:reduce){.pokemon-send-flight.is-flying{animation-duration:.01ms}.send-tv-hint{animation:none}}
