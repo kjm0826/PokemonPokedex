@@ -2,7 +2,7 @@ const API="https://pokeapi.co/api/v2";
 const NAMES_CSV="https://raw.githubusercontent.com/PokeAPI/pokeapi/master/data/v2/csv/pokemon_species_names.csv";
 const $=s=>document.querySelector(s);
 const input=$("#searchInput"), results=$("#results"), statusEl=$("#status");
-let all=[], filtered=[], shown=0, deferredInstall=null, searchTimer, selectedType='', selectedInitial='', typePokemonIds={};
+let all=[], filtered=[], shown=0, deferredInstall=null, searchTimer, selectedType='', selectedInitial='', activeSort='name', typePokemonIds={};
 const PAGE=40;
 let activeWorld="pokemon";
 function setupWorldTabs(){
@@ -115,16 +115,21 @@ function markChips(){
  document.querySelectorAll("#typeChips button").forEach(x=>x.classList.toggle("active",x.dataset.type===selectedType));
  document.querySelectorAll("#initialChips button").forEach(x=>x.classList.toggle("active",x.textContent===selectedInitial));
 }
+function markSortChips(){
+ document.querySelectorAll("#pokemonSortChips button").forEach(x=>x.classList.toggle("active",x.dataset.sort===activeSort));
+}
 function setupInitials(){
  [...new Set(INITIALS)].forEach(ch=>{const btn=document.createElement("button");btn.type="button";btn.className="type-chip";btn.textContent=ch;
-  btn.onclick=()=>{selectedInitial=selectedInitial===ch?"":ch;if(selectedInitial)$("#sortSelect").value="name";markChips();search()};$("#initialChips").appendChild(btn)});
+  btn.onclick=()=>{selectedInitial=selectedInitial===ch?"":ch;if(selectedInitial)activeSort="name";markChips();markSortChips();search()};$("#initialChips").appendChild(btn)});
 }
 function search(){
  const q=input.value.trim().toLocaleLowerCase("ko");
- if(!q&&!selectedType&&!selectedInitial){filtered=[];$("#resultTitle").textContent="포켓몬 검색";$("#resultCount").textContent="이름을 입력하거나 칩을 선택해 주세요.";results.innerHTML='<div class="empty"><div class="empty-ball">◎</div><b>포켓몬을 검색하거나 칩을 눌러 보세요</b><span>한글 이름 · 영문 이름 · 도감 번호 · ㄱㄴㄷ · 타입 검색</span></div>';return}
+ if(!q&&!selectedType&&!selectedInitial&&activeSort!=="recent"){filtered=[];$("#resultTitle").textContent="포켓몬 검색";$("#resultCount").textContent="이름을 입력하거나 칩을 선택해 주세요.";results.innerHTML='<div class="empty"><div class="empty-ball">◎</div><b>포켓몬을 검색하거나 칩을 눌러 보세요</b><span>한글 이름 · 영문 이름 · 도감 번호 · ㄱㄴㄷ · 타입 검색</span></div>';return}
  filtered=all.filter(p=>(!q||p.name.toLocaleLowerCase("ko").includes(q)||p.english.includes(q)||String(p.id)===q)&&(!selectedType||(typePokemonIds[selectedType]||[]).includes(p.id))&&(!selectedInitial||initialOf(p.name)===selectedInitial));
- if($("#sortSelect").value==="name")filtered.sort((a,b)=>a.name.localeCompare(b.name,"ko"));
- else filtered.sort((a,b)=>a.id-b.id);
+ if(activeSort==="recent"){
+  const recent=cacheGet(RECENT_KEY)||[];
+  filtered.sort((a,b)=>{const ai=recent.indexOf(a.name),bi=recent.indexOf(b.name);return (ai<0?999:ai)-(bi<0?999:bi)||a.name.localeCompare(b.name,"ko")});
+ }else filtered.sort((a,b)=>a.name.localeCompare(b.name,"ko"));
  $("#resultTitle").textContent=(q?`"${input.value}" 검색 결과`:[selectedType&&`${typeKo[selectedType]} 타입`,selectedInitial&&`${selectedInitial} 시작`].filter(Boolean).join(" · ")+" 포켓몬");render();
 }
 // 글씨 검사: 글자 모양과 쓴 획을 120x120 격자에서 비교
@@ -213,7 +218,7 @@ async function loadTypes(){
 }
 input.addEventListener("input",()=>{clearTimeout(searchTimer);searchTimer=setTimeout(search,120)});
 $("#clearBtn").onclick=()=>{input.value="";search();input.focus()};
-$("#sortSelect").onchange=search;
+$("#pokemonSortChips").querySelectorAll("button").forEach(btn=>btn.addEventListener("click",()=>{activeSort=btn.dataset.sort;markSortChips();search()}));
 $("#recentClear").onclick=()=>{cacheSet(RECENT_KEY,[]);renderRecent()};
 setupWorldTabs();setupInitials();renderRecent();
 $("#closeDialog").onclick=()=>$("#detailDialog").close();
