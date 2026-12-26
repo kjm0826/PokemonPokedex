@@ -4,6 +4,31 @@ const $=s=>document.querySelector(s);
 const input=$("#searchInput"), results=$("#results"), statusEl=$("#status");
 let all=[], filtered=[], shown=0, deferredInstall=null, searchTimer, selectedType='', selectedInitial='', typePokemonIds={};
 const PAGE=40;
+let activeWorld="pokemon";
+function setupWorldTabs(){
+ const tabs=[...document.querySelectorAll(".world-tab")];
+ const mainSections=[document.querySelector(".hero"),document.querySelector(".toolbar"),document.querySelector("#results"),document.querySelector("#sentinel")];
+ const panel=$("#worldTestPanel");
+ const content={
+  tayo:{title:"꼬마버스 타요",tag:"TAYO WORLD",desc:"타요와 친구들을 이곳에서 만날 수 있도록 준비하고 있어요.",items:["타요","로기","라니","가니"]},
+  dino:{title:"고고 다이노",tag:"GO GO DINO",desc:"공룡 구조대 캐릭터 도안을 연결할 예정이에요.",items:["렉스","토모","핑","비키"]}
+ };
+ function select(world){
+  activeWorld=world;
+  tabs.forEach(t=>{const on=t.dataset.world===world;t.classList.toggle("active",on);t.setAttribute("aria-selected",String(on))});
+  mainSections.forEach(el=>el.classList.toggle("hidden",world!=="pokemon"));
+  panel.classList.toggle("hidden",world==="pokemon");
+  if(world!=="pokemon"){
+   const d=content[world];
+   panel.innerHTML=`<div class="world-test-eyebrow">${d.tag} · TEST</div><h1>${d.title}</h1><p>${d.desc}</p><div class="world-character-grid">${d.items.map((name,i)=>`<div class="world-character-card"><span class="world-character-number">0${i+1}</span><b>${name}</b><small>색칠 도안 준비 중</small></div>`).join("")}</div><div class="world-test-note"><b>테스트 버전</b><span>상단 탭 전환 화면을 먼저 적용했어요. 현재 색칠하기와 TV 전송은 포켓몬에서 정상 이용할 수 있고, 타요·고고 다이노 도안은 다음 단계에서 연결합니다.</span></div>`;
+  }
+  document.querySelector(".brand b").textContent=world==="pokemon"?"포켓몬 도감":content[world].title;
+  document.querySelector(".brand small").textContent=world==="pokemon"?"Pokémon Search":content[world].tag;
+ }
+ tabs.forEach(t=>t.addEventListener("click",()=>select(t.dataset.world)));
+ select("pokemon");
+}
+
 const typeKo={normal:"노말",fire:"불꽃",water:"물",electric:"전기",grass:"풀",ice:"얼음",fighting:"격투",poison:"독",ground:"땅",flying:"비행",psychic:"에스퍼",bug:"벌레",rock:"바위",ghost:"고스트",dragon:"드래곤",dark:"악",steel:"강철",fairy:"페어리"};
 function cacheGet(k){try{return JSON.parse(localStorage.getItem(k)||"null")}catch{return null}}
 function cacheSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}
@@ -156,7 +181,7 @@ input.addEventListener("input",()=>{clearTimeout(searchTimer);searchTimer=setTim
 $("#clearBtn").onclick=()=>{input.value="";search();input.focus()};
 $("#sortSelect").onchange=search;
 $("#recentClear").onclick=()=>{cacheSet(RECENT_KEY,[]);renderRecent()};
-setupInitials();renderRecent();
+setupWorldTabs();setupInitials();renderRecent();
 $("#closeDialog").onclick=()=>$("#detailDialog").close();
 const observer=new IntersectionObserver(entries=>{if(entries[0].isIntersecting&&shown<filtered.length)render(false)});
 observer.observe($("#sentinel"));
