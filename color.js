@@ -47,7 +47,7 @@ function floodFill(d,mask,W,H,x,y,rgb){
 
 function setupColoring(root,url,name,id){
  const storeKey=`pokemon-color-${id}`;
- root.innerHTML=`<div class="color-stage"><div class="color-board"><canvas class="color-paint" width="${COLOR_SIZE}" height="${COLOR_SIZE}" aria-label="${name} 색칠 그림"></canvas><canvas class="color-lines" width="${COLOR_SIZE}" height="${COLOR_SIZE}"></canvas><p class="color-msg">밑그림을 만드는 중...</p></div></div>
+ root.innerHTML=`<div class="color-stage"><button type="button" class="color-send-btn" data-act="send-tv">↑ TV로 전송</button><div class="color-board"><canvas class="color-paint" width="${COLOR_SIZE}" height="${COLOR_SIZE}" aria-label="${name} 색칠 그림"></canvas><canvas class="color-lines" width="${COLOR_SIZE}" height="${COLOR_SIZE}"></canvas><p class="color-msg">밑그림을 만드는 중...</p></div></div>
  <div class="color-panel"><div class="swatches">${PALETTE.map(([n,c],i)=>`<button type="button" class="swatch${i===0?' active':''}" style="--s:${c}" data-color="${c}" aria-label="${n}"></button>`).join('')}</div>
  <div class="color-tools"><button type="button" data-tool="fill" class="active">칸 채우기</button><button type="button" data-tool="brush">붓</button><button type="button" data-tool="erase">지우개</button><button type="button" data-act="undo">되돌리기</button><button type="button" data-act="clear">전체 지우기</button><button type="button" data-act="save">저장하기</button></div></div>`;
  const paint=root.querySelector('.color-paint'),lines=root.querySelector('.color-lines'),msg=root.querySelector('.color-msg');
@@ -97,29 +97,8 @@ function setupColoring(root,url,name,id){
  const queueTvFrame=()=>{};
  const ctx=paint.getContext('2d',{willReadFrequently:true});
  let color=PALETTE[0][1],tool='fill',mask=null,active=null,history=[];
- // 누른 채 잠시 기다리면 그림이 살짝 떠오르고, 위로 던져야만 TV로 전송
- const board=root.querySelector('.color-board');let sendGesture=null;
- const removeHoldCopy=()=>{board.classList.remove('is-holding');board.querySelector('.pokemon-hold-copy')?.remove()};
- const clearSendGesture=()=>{if(sendGesture?.timer)clearTimeout(sendGesture.timer);removeHoldCopy();sendGesture=null};
- board.addEventListener('pointerdown',e=>{
-  if(e.pointerType==='mouse'&&e.button!==0)return;
-  clearSendGesture();const g={id:e.pointerId,x:e.clientX,y:e.clientY,armed:false,sent:false,timer:null,copy:null};sendGesture=g;
-  g.timer=setTimeout(()=>{if(sendGesture!==g)return;g.armed=true;active=null;board.classList.add('is-holding');
-   const copy=composeTvImage();copy.className='pokemon-hold-copy';
-   board.appendChild(copy);g.copy=copy;
-  },420);
- },true);
- const onGestureMove=e=>{
-  const g=sendGesture;if(!g||g.id!==e.pointerId||g.sent)return;
-  const dx=e.clientX-g.x,dy=g.y-e.clientY,dist=Math.hypot(dx,dy);
-  if(!g.armed&&dist>16){clearSendGesture();return}
-  if(g.armed){e.preventDefault();if(g.copy)g.copy.style.transform=`translate3d(${dx*.15}px,${-Math.max(0,dy)}px,0) scale(.94) rotate(${dx*.025}deg)`;
-   if(dy>=82&&dy>Math.abs(dx)*1.12){g.sent=true;active=null;e.stopImmediatePropagation();removeHoldCopy();animateSend();clearSendGesture()}
-  }
- };
- window.addEventListener('pointermove',onGestureMove,{capture:true,passive:false});
- const finishSendGesture=e=>{if(sendGesture&&sendGesture.id===e.pointerId)clearSendGesture()};
- window.addEventListener('pointerup',finishSendGesture,true);window.addEventListener('pointercancel',finishSendGesture,true);
+ const board=root.querySelector('.color-board');
+ root.querySelector('[data-act=send-tv]').onclick=()=>{active=null;animateSend()};
  const snapshot=()=>{history.push(ctx.getImageData(0,0,COLOR_SIZE,COLOR_SIZE));if(history.length>12)history.shift()};
  const white=()=>{ctx.fillStyle='#fff';ctx.fillRect(0,0,COLOR_SIZE,COLOR_SIZE)};
  white();
