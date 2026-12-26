@@ -161,7 +161,14 @@ function setupColoring(root,url,name,id){
    mask=thinMask(lineMask(data.data,COLOR_SIZE,COLOR_SIZE),COLOR_SIZE,COLOR_SIZE);
    drawSmoothLines(lines,mask);msg.remove();queueTvFrame();
   }catch(e){console.error(e);msg.textContent='밑그림을 만들지 못했어요.'}};
- img.onerror=()=>msg.textContent='그림을 불러오지 못했어요.';
+ let usedProxy=false;
+ img.onerror=()=>{
+  if(!usedProxy&&/^https?:\\/\\//i.test(url)){
+   usedProxy=true;
+   try{const u=new URL(url);img.src="https://images.weserv.nl/?url="+encodeURIComponent(u.host+u.pathname+u.search);return}catch{}
+  }
+  msg.textContent='이미지를 불러오지 못했어요. 잠시 후 다시 선택해 주세요.';
+ };
  img.src=url;
  const point=e=>{const r=paint.getBoundingClientRect();return{x:(e.clientX-r.left)*COLOR_SIZE/r.width,y:(e.clientY-r.top)*COLOR_SIZE/r.height}};
  const stroke=(a,b)=>{ctx.strokeStyle=tool==='erase'?'#ffffff':color;ctx.lineWidth=tool==='erase'?44:28;ctx.lineCap=ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x+.1,b.y);ctx.stroke()};
