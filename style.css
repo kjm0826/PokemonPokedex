@@ -427,3 +427,16 @@ body.tv-mirror .color-send-btn{display:none}
 .world-layout .world-character-thumb{height:94px}
 @media(min-width:760px){.world-layout{grid-template-columns:92px minmax(0,1fr)}.world-side-menu button{min-height:76px}.world-layout .world-character-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.world-layout .world-character-thumb{height:130px}}
 @media(max-width:380px){.world-layout{grid-template-columns:66px minmax(0,1fr);gap:8px}.world-side-menu button{font-size:13px;min-height:58px}.world-side-menu button small{font-size:9px}.world-layout .world-character-grid{gap:7px}.world-layout .world-character-card{min-height:142px}.world-layout .world-character-thumb{height:78px}}
+
+
+/* 상단 세계관 탭: 몬스터볼 + 영문 워드마크 */
+.world-tab{flex-basis:58px;width:58px;min-width:58px;height:40px;padding:3px}
+.world-tab img{display:none}
+.tab-pokeball{position:relative;display:block;width:27px;height:27px;border:2.5px solid #263445;border-radius:50%;background:linear-gradient(to bottom,#f04452 0 44%,#263445 44% 56%,#fff 56% 100%);box-shadow:0 1px 2px #0002}
+.tab-pokeball:after{content:"";position:absolute;left:50%;top:50%;width:8px;height:8px;transform:translate(-50%,-50%);border:2px solid #263445;border-radius:50%;background:#fff}
+.world-tab.tab-word{display:flex;align-items:center;justify-content:center;overflow:visible}
+.tab-tayo span{font-size:17px;line-height:1;font-weight:1000;font-style:italic;letter-spacing:-.08em;color:#087bd4;text-shadow:1px 2px 0 #d8efff,-1px -1px 0 #fff}
+.tab-dino span{font-size:10px;line-height:.95;font-weight:1000;letter-spacing:-.04em;color:#278a48;text-shadow:1px 1px 0 #d9f4a6,-1px -1px 0 #fff}
+.world-tab.active .tab-tayo span{color:#075eae}
+.world-tab.active .tab-dino span{color:#176c35}
+@media(max-width:380px){.world-tab{flex-basis:52px;width:52px;min-width:52px}.tab-tayo span{font-size:15px}.tab-dino span{font-size:9px}}
