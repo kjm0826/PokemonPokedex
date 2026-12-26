@@ -49,11 +49,9 @@ function setupColoring(root,url,name,id){
  const storeKey=`pokemon-color-${id}`;
  root.innerHTML=`<div class="color-stage"><div class="color-board"><canvas class="color-paint" width="${COLOR_SIZE}" height="${COLOR_SIZE}" aria-label="${name} 색칠 그림"></canvas><canvas class="color-lines" width="${COLOR_SIZE}" height="${COLOR_SIZE}"></canvas><p class="color-msg">밑그림을 만드는 중...</p></div></div>
  <div class="color-panel"><div class="swatches">${PALETTE.map(([n,c],i)=>`<button type="button" class="swatch${i===0?' active':''}" style="--s:${c}" data-color="${c}" aria-label="${n}"></button>`).join('')}</div>
- <div class="color-tools"><button type="button" data-tool="fill" class="active">칸 채우기</button><button type="button" data-tool="brush">붓</button><button type="button" data-tool="erase">지우개</button><button type="button" data-act="undo">되돌리기</button><button type="button" data-act="clear">전체 지우기</button><button type="button" data-act="save">저장하기</button><button type="button" data-act="tv">TV QR 연결</button></div></div>`;
+ <div class="color-tools"><button type="button" data-tool="fill" class="active">칸 채우기</button><button type="button" data-tool="brush">붓</button><button type="button" data-tool="erase">지우개</button><button type="button" data-act="undo">되돌리기</button><button type="button" data-act="clear">전체 지우기</button><button type="button" data-act="save">저장하기</button></div></div>`;
  const paint=root.querySelector('.color-paint'),lines=root.querySelector('.color-lines'),msg=root.querySelector('.color-msg');
- const tvBtn=root.querySelector('[data-act=tv]');
- const tvState=window.__pokemonTvState||(window.__pokemonTvState={peer:null,conn:null,render:null});
- if(tvState.conn&&tvState.conn.open)tvBtn.textContent='TV 연결됨';
+ const tvState=window.__pokemonTvState||(window.__pokemonTvState={peer:null,conn:null});
  const sendTvFrame=()=>{
   if(!tvState.conn||!tvState.conn.open)return false;
   const frame=document.createElement('canvas');frame.width=frame.height=COLOR_SIZE;
@@ -89,91 +87,32 @@ function setupColoring(root,url,name,id){
   showTvToast('TV로 포켓몬을 보냈어요!');
  };
 
- let tvTimer=null;
  const queueTvFrame=()=>{};
- const stopScanner=(overlay,stream,raf)=>{
-  if(raf)cancelAnimationFrame(raf);
-  if(stream)stream.getTracks().forEach(t=>t.stop());
-  if(overlay)overlay.remove();
- };
- const connectToTv=target=>{
-  if(!window.Peer){alert('연결 모듈을 불러오지 못했어요.');return}
-  tvBtn.disabled=true;tvBtn.textContent='TV 연결 중...';
-  const peer=new Peer();tvState.peer=peer;
-  peer.on('open',()=>{
-   const conn=peer.connect(String(target).trim(),{reliable:true});tvState.conn=conn;
-   conn.on('open',()=>{tvBtn.disabled=false;tvBtn.textContent='TV 연결됨';if(tvState.render)tvState.render()});
-   conn.on('error',()=>{tvBtn.disabled=false;tvBtn.textContent='TV QR 연결';alert('TV 연결에 실패했어요. TV 화면의 QR을 다시 스캔해 주세요.')});
-   conn.on('close',()=>{tvBtn.disabled=false;tvState.conn=null;tvBtn.textContent='TV QR 연결'});
-  });
-  peer.on('error',e=>{tvBtn.disabled=false;tvBtn.textContent='TV QR 연결';alert('연결 오류: '+e.type)});
- };
- const openQrScanner=async()=>{
-  const overlay=document.createElement('div');
-  overlay.style.cssText='position:fixed;inset:0;z-index:99999;background:#111e;display:flex;align-items:center;justify-content:center;padding:18px';
-  overlay.innerHTML='<div style="width:min(100%,440px);background:#fff;border-radius:22px;padding:18px;color:#222;text-align:center"><b style="font-size:20px">TV 연결 QR 스캔</b><p style="font-size:14px;color:#667085">TV 화면의 QR 코드를 카메라에 비춰주세요.</p><video autoplay playsinline style="width:100%;border-radius:14px;background:#111"></video><p class="scan-status" style="font-size:13px;color:#667085">카메라를 준비하고 있어요...</p><button type="button" class="scan-close" style="border:0;border-radius:12px;padding:12px 22px;background:#eef1f5;font-weight:700">닫기</button></div>';
-  document.body.appendChild(overlay);
-  const video=overlay.querySelector('video'),status=overlay.querySelector('.scan-status');
-  let stream=null,raf=0,closed=false;
-  const close=()=>{closed=true;stopScanner(overlay,stream,raf)};
-  overlay.querySelector('.scan-close').onclick=close;
-  try{
-   if(!navigator.mediaDevices?.getUserMedia)throw new Error('카메라를 사용할 수 없는 브라우저예요.');
-   if(!window.jsQR)throw new Error('QR 스캔 모듈을 불러오지 못했어요. 새로고침해 주세요.');
-   stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});
-   if(closed){stream.getTracks().forEach(t=>t.stop());return}
-   video.srcObject=stream;await video.play();
-   const canvas=document.createElement('canvas'),scanCtx=canvas.getContext('2d',{willReadFrequently:true});
-   const scan=()=>{
-    if(closed)return;
-    if(video.readyState===video.HAVE_ENOUGH_DATA){
-     canvas.width=video.videoWidth;canvas.height=video.videoHeight;
-     scanCtx.drawImage(video,0,0,canvas.width,canvas.height);
-     const frame=scanCtx.getImageData(0,0,canvas.width,canvas.height);
-     const result=window.jsQR(frame.data,frame.width,frame.height,{inversionAttempts:'attemptBoth'});
-     if(result&&result.data){
-      const target=result.data.trim();
-      if(/^johto-[a-z0-9]+$/i.test(target)){close();connectToTv(target);return}
-      status.textContent='올바른 TV 연결 QR이 아니에요.';
-     }
-    }
-    raf=requestAnimationFrame(scan);
-   };
-   status.textContent='QR 코드를 화면 안에 맞춰주세요.';scan();
-  }catch(e){status.textContent=e.message||'카메라를 시작하지 못했어요.';if(stream)stream.getTracks().forEach(t=>t.stop())}
- };
- tvBtn.onclick=()=>{
-  if(tvState.conn&&tvState.conn.open){tvState.conn.close();tvState.conn=null;tvBtn.textContent='TV QR 연결';return}
-  openQrScanner();
- };
  const ctx=paint.getContext('2d',{willReadFrequently:true});
  let color=PALETTE[0][1],tool='fill',mask=null,active=null,history=[];
- // 0.4초간 꾹 누른 뒤 위로 밀어 올리면 TV 전송
+ // 누른 채 잠시 기다리면 그림이 살짝 떠오르고, 위로 던져야만 TV로 전송
  const board=root.querySelector('.color-board');let sendGesture=null;
- const clearSendGesture=()=>{if(sendGesture?.timer)clearTimeout(sendGesture.timer);sendGesture=null};
+ const removeHoldCopy=()=>{board.classList.remove('is-holding');board.querySelector('.pokemon-hold-copy')?.remove()};
+ const clearSendGesture=()=>{if(sendGesture?.timer)clearTimeout(sendGesture.timer);removeHoldCopy();sendGesture=null};
  board.addEventListener('pointerdown',e=>{
   if(e.pointerType==='mouse'&&e.button!==0)return;
-  clearSendGesture();
-  const g={id:e.pointerId,x:e.clientX,y:e.clientY,started:Date.now(),armed:false,sent:false,timer:null};
-  sendGesture=g;
-  g.timer=setTimeout(()=>{if(sendGesture===g)g.armed=true},400);
+  clearSendGesture();const g={id:e.pointerId,x:e.clientX,y:e.clientY,armed:false,sent:false,timer:null,copy:null};sendGesture=g;
+  g.timer=setTimeout(()=>{if(sendGesture!==g)return;g.armed=true;active=null;board.classList.add('is-holding');
+   const copy=document.createElement('canvas');copy.className='pokemon-hold-copy';copy.width=COLOR_SIZE;copy.height=COLOR_SIZE;
+   const c=copy.getContext('2d');c.drawImage(paint,0,0);c.drawImage(lines,0,0);board.appendChild(copy);g.copy=copy;
+  },420);
  },true);
- const finishSendGesture=e=>{
-  if(!sendGesture||sendGesture.id!==e.pointerId)return;
-  clearSendGesture();
- };
- board.addEventListener('pointermove',e=>{
+ const onGestureMove=e=>{
   const g=sendGesture;if(!g||g.id!==e.pointerId||g.sent)return;
   const dx=e.clientX-g.x,dy=g.y-e.clientY,dist=Math.hypot(dx,dy);
-  if(!g.armed&&dist>18){clearSendGesture();return}
-  if(g.armed&&dy>=58&&dy>Math.abs(dx)*1.15){
-   g.sent=true;clearTimeout(g.timer);active=null;
-   e.preventDefault();e.stopImmediatePropagation();
-   animateSend();clearSendGesture();
+  if(!g.armed&&dist>16){clearSendGesture();return}
+  if(g.armed){e.preventDefault();if(g.copy)g.copy.style.transform=`translate3d(${dx*.15}px,${-Math.max(0,dy)}px,0) scale(.94) rotate(${dx*.025}deg)`;
+   if(dy>=82&&dy>Math.abs(dx)*1.12){g.sent=true;active=null;e.stopImmediatePropagation();removeHoldCopy();animateSend();clearSendGesture()}
   }
- },{capture:true,passive:false});
- window.addEventListener('pointerup',finishSendGesture,true);
- window.addEventListener('pointercancel',finishSendGesture,true);
+ };
+ window.addEventListener('pointermove',onGestureMove,{capture:true,passive:false});
+ const finishSendGesture=e=>{if(sendGesture&&sendGesture.id===e.pointerId)clearSendGesture()};
+ window.addEventListener('pointerup',finishSendGesture,true);window.addEventListener('pointercancel',finishSendGesture,true);
  const snapshot=()=>{history.push(ctx.getImageData(0,0,COLOR_SIZE,COLOR_SIZE));if(history.length>12)history.shift()};
  const white=()=>{ctx.fillStyle='#fff';ctx.fillRect(0,0,COLOR_SIZE,COLOR_SIZE)};
  white();
