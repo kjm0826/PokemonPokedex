@@ -224,9 +224,9 @@ body.tv-mirror .color-msg{font-size:20px}
 /* TV 전송: 그림을 길게 터치하면 위로 날아가며 전송 */
 .tv-send-toast{position:fixed;left:50%;top:calc(16px + env(safe-area-inset-top));z-index:100001;transform:translate(-50%,-12px);opacity:0;pointer-events:none;padding:11px 16px;border-radius:999px;background:#191f28;color:#fff;font-size:13px;font-weight:700;box-shadow:0 8px 24px #0003;transition:opacity .18s,transform .18s;white-space:nowrap}
 .tv-send-toast.show{opacity:1;transform:translate(-50%,0)}
-.pokemon-send-flight{position:fixed;z-index:100000;pointer-events:none;object-fit:contain;border-radius:16px;filter:drop-shadow(0 12px 18px #1b64da55);transition:none}
-.pokemon-send-flight.is-flying{animation:pokemonFlyToTv .72s cubic-bezier(.2,.75,.25,1) forwards}
-@keyframes pokemonFlyToTv{0%{opacity:1;transform:translate3d(0,0,0) scale(1) rotate(0)}35%{opacity:1;transform:translate3d(0,-18vh,0) scale(.82) rotate(-5deg)}100%{opacity:0;transform:translate3d(8vw,-78vh,0) scale(.22) rotate(10deg)}}
+.pokemon-send-flight{position:fixed;z-index:100000;pointer-events:none;object-fit:contain;border-radius:16px;filter:drop-shadow(0 12px 18px #1b64da55);transform-origin:center;will-change:transform,opacity}
+.pokemon-send-flight.is-flying{animation:pokemonFlyToAppTop .72s cubic-bezier(.2,.75,.25,1) forwards}
+@keyframes pokemonFlyToAppTop{0%{opacity:1;transform:translate3d(0,0,0) scale(1) rotate(0)}28%{opacity:1;transform:translate3d(0,-12vh,0) scale(.9) rotate(-4deg)}68%{opacity:.95;transform:translate3d(calc(var(--fly-x)*.72),calc(var(--fly-y)*.72),0) scale(.58) rotate(5deg)}100%{opacity:.08;transform:translate3d(var(--fly-x),var(--fly-y),0) scale(.3) rotate(9deg)}}
 @media(prefers-reduced-motion:reduce){.pokemon-send-flight.is-flying{animation-duration:.01ms}}
 
 .top-actions{display:flex;align-items:center;gap:8px}
