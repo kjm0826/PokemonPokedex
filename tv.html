@@ -12,7 +12,7 @@
 <link rel="manifest" href="./tv-manifest.webmanifest">
 <link rel="icon" href="./icons/pokeball.svg" type="image/svg+xml">
 <title>성도지방 · 포켓몬 색칠 TV</title>
-<link rel="stylesheet" href="./tv.css?v=11">
+<link rel="stylesheet" href="./tv.css?v=12">
 </head>
 <body>
 <main class="scene">
@@ -29,6 +29,10 @@
 <div id="status" class="status">연결 서버에 접속하고 있어요...</div>
 </section>
 <section class="pokemon-stage hidden" id="pokemonStage" aria-label="움직이는 포켓몬"></section>
+<button type="button" class="qr-open hidden" id="qrOpen">📱 QR 연결</button>
+<div class="qr-popup hidden" id="qrPopup" role="dialog" aria-modal="true" aria-label="기기 연결 QR">
+<div class="qr-card"><b>기기 연결</b><p>고고's 도감 앱의 「TV 연결」에서 이 QR을 스캔하세요.</p><div id="popupQr" class="qr-code"></div><div id="popupCount" class="status">아직 연결된 기기가 없어요.</div><button type="button" id="qrClose">닫기</button></div>
+</div>
 <nav class="music-bar" aria-label="배경 음악">
 <button type="button" data-music="orchestra" aria-pressed="false">🎻 클래식</button>
 <button type="button" data-music="piano" aria-pressed="false">🎹 피아노</button>
@@ -50,7 +54,7 @@
 </main>
 <script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="./tv.js?v=9"></script>
+<script src="./tv.js?v=10"></script>
 <script src="./tv-music.js?v=2"></script>
 <script src="./tv-map.js?v=1"></script>
 <script src="./tv-fx.js?v=1"></script>

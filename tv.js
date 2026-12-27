@@ -48,16 +48,34 @@
    if(sprites.size===0){stage.classList.add('hidden');welcome.classList.remove('hidden')}
   },180000);
  }
+ // 여러 기기가 같은 QR로 접속. 연결 중인 기기를 모아 두고 대수를 표시
+ const devices=new Set(),popup=document.getElementById('qrPopup'),popupQr=document.getElementById('popupQr'),openQr=document.getElementById('qrOpen'),count=document.getElementById('popupCount');
+ function renderDevices(){
+  const n=devices.size;
+  openQr.textContent=n?'📱 QR 연결 · '+n+'대':'📱 QR 연결';
+  count.textContent=n?'지금 '+n+'대가 연결되어 있어요.':'아직 연결된 기기가 없어요.';
+  status.textContent=n?'✓ '+n+'대가 연결됐어요! 색칠한 포켓몬을 기다리는 중이에요.':'앱에서 QR 코드를 스캔해 주세요.';
+ }
+ const showPopup=on=>{popup.classList.toggle('hidden',!on);(on?document.getElementById('qrClose'):openQr).focus()};
+ openQr.addEventListener('click',()=>showPopup(true));
+ document.getElementById('qrClose').addEventListener('click',()=>showPopup(false));
+ popup.addEventListener('click',e=>{if(e.target===popup)showPopup(false)});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!popup.classList.contains('hidden'))showPopup(false)});
+ let drawn=false;
  peer.on('open',function(){
   code.textContent=id;
-  if(window.QRCode)new QRCode(qr,{text:id,width:196,height:196,colorDark:'#23372c',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});
+  if(window.QRCode&&!drawn){drawn=true;for(const box of [qr,popupQr])new QRCode(box,{text:id,width:196,height:196,colorDark:'#23372c',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M})}
+  openQr.classList.remove('hidden');
   status.textContent='앱에서 QR 코드를 스캔해 주세요.';
  });
  peer.on('connection',function(conn){
-  status.textContent='태블릿과 연결 중...';
-  conn.on('open',function(){status.textContent='✓ 연결됐어요! 색칠한 포켓몬을 기다리는 중이에요.'});
+  conn.on('open',function(){devices.add(conn);renderDevices();if(!popup.classList.contains('hidden'))showPopup(false)});
   conn.on('data',function(data){if(data&&data.type==='pokemon-frame'&&data.image)addPokemon(data)});
-  conn.on('close',function(){status.textContent='연결이 끊어졌어요. QR 코드를 다시 스캔할 수 있어요.'});
+  const drop=function(){if(devices.delete(conn))renderDevices()};
+  conn.on('close',drop);conn.on('error',drop);
+  // 앱이 갑자기 꺼지면 close가 오지 않을 수 있어 연결 상태도 확인
+  conn.on('iceStateChanged',function(state){if(state==='failed'||state==='closed'||state==='disconnected')drop();else if(state==='connected'&&conn.open){devices.add(conn);renderDevices()}});
  });
+ peer.on('disconnected',function(){setTimeout(function(){if(!peer.destroyed&&peer.disconnected)peer.reconnect()},3000)});
  peer.on('error',function(e){status.textContent='연결 오류: '+e.type+' · 새로고침해 주세요.'});
 })();
