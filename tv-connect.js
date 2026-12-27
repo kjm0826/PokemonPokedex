@@ -9,8 +9,22 @@
   status.textContent=connected?'✓ TV와 연결되어 있어요. 앱을 종료하기 전까지 유지됩니다.':'연결되지 않았어요. TV 화면의 QR 코드를 스캔해 주세요.';
   status.classList.toggle('connected',connected);openBtn.textContent=connected?'TV 연결됨':'TV 연결';connectBtn.textContent=connected?'다시 연결':'TV QR 스캔';disconnectBtn.disabled=!state.conn&&!state.peer;
  }
- state.render=render;openBtn.addEventListener('click',()=>{render();dlg.showModal()});closeBtn.addEventListener('click',()=>dlg.close());
- disconnectBtn.addEventListener('click',()=>{try{state.conn?.close();state.peer?.destroy()}catch{}state.conn=null;state.peer=null;render()});
+ state.render=render; const open=()=>{render();dlg.showModal()};
+ // 연결 중에는 아이가 실수로 끊지 않도록 1.5초 길게 눌러야 설정이 열림
+ let holdTimer=0,hintTimer=0;
+ const connected=()=>!!(state.conn&&state.conn.open);
+ const cancelHold=()=>{clearTimeout(holdTimer);openBtn.classList.remove('holding')};
+ openBtn.addEventListener('pointerdown',e=>{if(!connected()||e.button)return;cancelHold();openBtn.classList.add('holding');holdTimer=setTimeout(()=>{cancelHold();clearTimeout(hintTimer);open()},1500)});
+ ['pointerup','pointerleave','pointercancel'].forEach(t=>openBtn.addEventListener(t,cancelHold));
+ openBtn.addEventListener('contextmenu',e=>e.preventDefault());
+ openBtn.addEventListener('click',e=>{
+  // e.detail===0 은 키보드로 누른 경우
+  if(!connected()||e.detail===0){open();return}
+  if(dlg.open)return;
+  openBtn.textContent='길게 누르기';clearTimeout(hintTimer);hintTimer=setTimeout(render,1500);
+ });
+ closeBtn.addEventListener('click',()=>dlg.close());
+ disconnectBtn.addEventListener('click',()=>{if(connected()&&!confirm('TV 연결을 끊을까요?'))return;try{state.conn?.close();state.peer?.destroy()}catch{}state.conn=null;state.peer=null;render()});
  function connect(target){
   if(!window.Peer){alert('연결 모듈을 불러오지 못했어요.');return}
   try{state.peer?.destroy()}catch{}state.peer=new Peer();connectBtn.disabled=true;connectBtn.textContent='연결 중...';status.textContent='TV에 연결하는 중...';

@@ -27,7 +27,7 @@
  }
  function addPokemon(data){
   const key='pokemon-'+(++sequence);
-  const sprite=document.createElement('div');sprite.className='pokemon-sprite';
+  const sprite=document.createElement('div');sprite.className='pokemon-sprite';sprite.dataset.id=data.id||'';
   const img=document.createElement('img');img.alt=data.name||'포켓몬';img.src=data.image;
   const label=document.createElement('span');label.className='sprite-name';label.textContent=data.name||'포켓몬';
   sprite.append(img,label);
