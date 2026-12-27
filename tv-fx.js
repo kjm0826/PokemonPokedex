@@ -22,6 +22,15 @@
   fairy:{name:'요정의 바람',shape:'burst',glyphs:['💖','✨'],color:'#e877b8'},
   normal:{name:'반짝 별',shape:'burst',glyphs:['⭐','✨'],color:'#d99a1e'}
  };
+ // 기술 켜기·끄기: 고른 값은 다음에 열어도 유지
+ const toggle=document.getElementById('fxToggle');
+ let enabled=true;try{enabled=localStorage.getItem('tv-fx')!=='off'}catch{}
+ const showMode=()=>{toggle.textContent=enabled?'✨ 기술 켜짐':'🚫 기술 꺼짐';toggle.setAttribute('aria-pressed',String(enabled))};
+ toggle.addEventListener('click',()=>{
+  enabled=!enabled;showMode();try{localStorage.setItem('tv-fx',enabled?'on':'off')}catch{}
+  if(!enabled)stage.querySelectorAll('.fx').forEach(el=>el.remove());
+ });
+ showMode();
  const cache=new Map();
  // 타입은 도감 번호로 조회. 타요·다이노처럼 번호가 없으면 반짝 별
  function typeOf(id){
@@ -41,6 +50,7 @@
  }
  const at=(x,y,scale,turn)=>'translate(-50%,-50%) translate('+x+'px,'+y+'px) scale('+scale+') rotate('+(turn||0)+'deg)';
  function cast(sprite,move,quiet){
+  if(!enabled)return;
   const s=stage.getBoundingClientRect(),r=sprite.getBoundingClientRect();
   if(!r.width)return;
   const cx=r.left-s.left+r.width/2,cy=r.top-s.top+r.height*.42,size=Math.max(18,r.width*.34);
@@ -71,12 +81,13 @@
  // 같은 타입이 3마리 이상이면 가끔 다 함께 발사
  let groupUntil=0;
  setInterval(async()=>{
-  if(document.hidden)return;
+  if(document.hidden||!enabled)return;
   const groups={};
   for(const sprite of stage.querySelectorAll('.pokemon-sprite')){const type=await typeOf(sprite.dataset.id||'');(groups[type]=groups[type]||[]).push(sprite)}
   const ready=Object.entries(groups).filter(([,list])=>list.length>=3);
   if(!ready.length)return;
   const [type,list]=ready[Math.floor(Math.random()*ready.length)],move=MOVES[type]||MOVES.normal;
+  if(!enabled)return;
   groupUntil=Date.now()+2500;
   const banner=document.createElement('span');banner.className='fx fx-name fx-group';banner.textContent='다 함께 '+move.name+'!';banner.style.background=move.color;stage.appendChild(banner);
   banner.animate([{opacity:0,transform:'translateX(-50%) scale(.5)'},{opacity:1,transform:'translateX(-50%) scale(1.1)',offset:.2},{opacity:1,transform:'translateX(-50%) scale(1)',offset:.8},{opacity:0,transform:'translateX(-50%) scale(.95)'}],{duration:2200,fill:'both'}).onfinish=()=>banner.remove();

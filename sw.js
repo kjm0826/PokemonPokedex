@@ -1,5 +1,5 @@
-const CACHE="pokemon-pwa-v71";
-const ASSETS=["./","./index.html","./style.css?v=47","./color.js?v=26","./app.js?v=32","./world-characters.js?v=5","./tv-connect.js?v=3","./tv.html","./tv.css?v=12","./tv-map.js?v=1","./tv-fx.js?v=1","./maps/beach.svg","./maps/mountain.svg","./maps/snow.svg","./maps/alaska.svg","./maps/desert.svg","./tv.js?v=10","./tv-music.js?v=2","./tv-manifest.webmanifest","./johto-bg.svg","./manifest.webmanifest","./icons/pokeball.svg","./icons/icon-192.png","./icons/icon-512.png","./icons/maskable-512.png"];
+const CACHE="pokemon-pwa-v72";
+const ASSETS=["./","./index.html","./style.css?v=47","./color.js?v=26","./app.js?v=32","./world-characters.js?v=5","./tv-connect.js?v=3","./tv.html","./tv.css?v=13","./tv-map.js?v=1","./tv-fx.js?v=2","./maps/beach.svg","./maps/mountain.svg","./maps/snow.svg","./maps/alaska.svg","./maps/desert.svg","./tv.js?v=10","./tv-music.js?v=2","./tv-manifest.webmanifest","./johto-bg.svg","./manifest.webmanifest","./icons/pokeball.svg","./icons/icon-192.png","./icons/icon-512.png","./icons/maskable-512.png"];
 self.addEventListener("install",e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting())));
 self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener("fetch",e=>{

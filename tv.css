@@ -107,3 +107,6 @@ html,body,#root,.scene{width:100vw;height:100vh;height:100dvh;min-height:100dvh;
 .qr-card{width:min(420px,90vw);max-height:94vh;overflow:auto;padding:20px;border-radius:26px;background:#fff;text-align:center}
 .qr-card b{font-size:24px;color:#3e6651}.qr-card p{margin:8px 0 0;font-size:14px;color:#728779}.qr-card .status{margin:0 0 12px}
 .qr-card button{border:0;border-radius:999px;padding:10px 36px;background:#467c5b;color:#fff;font-family:inherit;font-size:15px;font-weight:800;cursor:pointer}
+/* 기술 켜기·끄기: QR 버튼 위 */
+.qr-open.fx-toggle{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 48px)}
+.fx-toggle[aria-pressed="false"]{background:#dfe4e1e6;color:#6b7a72}
